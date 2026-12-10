@@ -1,3 +1,4 @@
+import { statePath } from "@/lib/statePath";
 import { useEffect, useState } from "react";
 import { useParams, Link } from "wouter";
 import { api } from "@/lib/api";
@@ -9,8 +10,19 @@ import PageContentSection from "@/components/PageContentSection";
 import ProfileCard from "@/components/ProfileCard";
 import { MapPin, Users, ArrowRight, Building2 } from "lucide-react";
 
-export default function StatePage() {
-  const { state_slug } = useParams();
+const tamilNaduDistricts = [
+  "Ariyalur", "Chengalpattu", "Chennai", "Coimbatore", "Cuddalore", "Dharmapuri",
+  "Dindigul", "Erode", "Kallakurichi", "Kancheepuram", "Kanniyakumari", "Karur",
+  "Krishnagiri", "Madurai", "Mayiladuthurai", "Nagapattinam", "Namakkal", "Nilgiris",
+  "Perambalur", "Pudukkottai", "Ramanathapuram", "Ranipet", "Salem", "Sivaganga",
+  "Tenkasi", "Thanjavur", "Theni", "Thoothukudi", "Tiruchirappalli", "Tirunelveli",
+  "Tirupathur", "Tiruppur", "Tiruvallur", "Tiruvannamalai", "Tiruvarur",
+  "Vellore", "Viluppuram", "Virudhunagar",
+];
+
+export default function StatePage({ slug }: { slug?: string } = {}) {
+  const params = useParams();
+  const state_slug = slug || params.state_slug;
   const [data, setData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
@@ -31,7 +43,7 @@ export default function StatePage() {
     description: data
       ? `Find verified escort listings across all cities in ${data.state}. Browse escorts in ${data.cities?.map((c: any) => c.city).join(", ")}.`
       : "",
-    canonicalPath: data ? `/${state_slug}` : undefined,
+    canonicalPath: state_slug ? statePath(state_slug) : undefined,
     seoKey: state_slug ? `state_${state_slug}` : undefined,
   });
 
@@ -94,22 +106,16 @@ export default function StatePage() {
       />
 
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {/* SEO intro paragraph */}
-        <div className="bg-white border border-gray-200 rounded-xl p-5 mb-8">
-          <p className="text-gray-600 text-sm leading-relaxed">
-            Welcome to EliteEscorts – your trusted directory for verified independent escort profiles in <strong>{data.state}</strong>.
-            Our platform covers all major cities including <strong>{data.cities?.map((c: any) => c.city).join(", ")}</strong>.
-            Each profile is manually reviewed before going live. Browse by city below to find escorts near you.
-          </p>
-        </div>
-
+        <div className={state_slug === "tamilnadu" || pageContent?.content_sections?.some((section: any) => section.placement === "sidebar")
+          ? "grid gap-6 lg:grid-cols-[minmax(0,1fr)_16rem]" : ""}>
+        <div>
         {/* City cards */}
         <h2 className="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2">
           <Building2 size={18} className="text-rose-600" />
-          Browse by City in {data.state}
+          Popular cities in {data.state}
         </h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-10">
-          {data.cities?.map((city: any) => (
+          {[...data.cities].sort((a, b) => Number(b.listing_count) - Number(a.listing_count) || a.city.localeCompare(b.city)).map((city: any) => (
             <Link
               key={city.city_slug}
               href={`/escorts/${city.city_slug}`}
@@ -145,6 +151,26 @@ export default function StatePage() {
           </section>
         )}
 
+        </div>
+        <aside aria-label="District directory">
+          {state_slug === "tamilnadu" && !pageContent?.content_sections?.some((section: any) => section.placement === "sidebar" && section.content_html?.trim()) && (
+            <div className="rounded-xl border border-gray-200 bg-white p-5">
+              <h2 className="mb-3 text-lg font-bold">Districts of Tamil Nadu</h2>
+              <ul className="grid grid-cols-2 gap-2 text-sm lg:grid-cols-1">
+                {tamilNaduDistricts.map(district => {
+                  const city = data.cities.find((item: any) => item.city.toLowerCase() === district.toLowerCase());
+                  return <li key={district}>{city
+                    ? <Link className="text-rose-700 hover:underline" href={`/escorts/${city.city_slug}`}>{district}</Link>
+                    : district}</li>;
+                })}
+              </ul>
+            </div>
+          )}
+          <PageContentSection content_sections={pageContent?.content_sections}
+            content_heading="Districts" contentPlacement="sidebar" showFAQ={false}
+            className="p-0 sm:px-0 lg:px-0" />
+        </aside>
+        </div>
         {/* Schema.org breadcrumb JSON-LD */}
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
           "@context": "https://schema.org",
@@ -152,7 +178,7 @@ export default function StatePage() {
           "itemListElement": [
             { "@type": "ListItem", "position": 1, "name": "Home", "item": `${window.location.origin}/` },
             { "@type": "ListItem", "position": 2, "name": "Escorts", "item": `${window.location.origin}/escorts` },
-            { "@type": "ListItem", "position": 3, "name": data.state, "item": `${window.location.origin}/${state_slug}` },
+            { "@type": "ListItem", "position": 3, "name": data.state, "item": `${window.location.origin}${statePath(data.state_slug)}` },
           ]
         })}} />
       </div>
@@ -163,6 +189,7 @@ export default function StatePage() {
         faq_json={pageContent?.faq_json}
         locationName={data?.state}
         contentPlacement="bottom"
+        className="max-w-5xl"
       />
       <Footer />
     </div>

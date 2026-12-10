@@ -1,3 +1,4 @@
+import { statePath } from "@/lib/statePath";
 import { useEffect, useState } from "react";
 import { useParams, Link } from "wouter";
 import { api } from "@/lib/api";
@@ -183,12 +184,12 @@ useSEO({
     : isCity
     ? [
         { label: "Escorts", href: "/escorts" },
-        { label: cityData.state, href: `/${cityData.state_slug}` },
+        { label: cityData.state, href: statePath(cityData.state_slug) },
         { label: cityData.city },
       ]
     : [
         { label: "Escorts", href: "/escorts" },
-        { label: cityData.state, href: `/${cityData.state_slug}` },
+        { label: cityData.state, href: statePath(cityData.state_slug) },
         { label: cityData.city, href: `/escorts/${cityData.city_slug}` },
         { label: cityData.area },
       ];
@@ -461,7 +462,7 @@ if (isState) {
             "itemListElement": [
               { "@type": "ListItem", "position": 1, "name": "Home", "item": `${window.location.origin}/` },
               { "@type": "ListItem", "position": 2, "name": "Escorts", "item": `${window.location.origin}/escorts` },
-              { "@type": "ListItem", "position": 3, "name": cityData.state, "item": `${window.location.origin}/${cityData.state_slug}` },
+              { "@type": "ListItem", "position": 3, "name": cityData.state, "item": `${window.location.origin}${statePath(cityData.state_slug)}` },
               { "@type": "ListItem", "position": 4, "name": cityData.city, "item": `${window.location.origin}/escorts/${slug}` },
             ]
           })}} />
@@ -562,7 +563,7 @@ if (isState) {
         "itemListElement": [
           { "@type": "ListItem", "position": 1, "name": "Home", "item": `${window.location.origin}/` },
           { "@type": "ListItem", "position": 2, "name": "Escorts", "item": `${window.location.origin}/escorts` },
-          { "@type": "ListItem", "position": 3, "name": cityData.state, "item": `${window.location.origin}/${cityData.state_slug}` },
+          { "@type": "ListItem", "position": 3, "name": cityData.state, "item": `${window.location.origin}${statePath(cityData.state_slug)}` },
           { "@type": "ListItem", "position": 4, "name": cityData.city, "item": `${window.location.origin}/escorts/${cityData.city_slug}` },
           { "@type": "ListItem", "position": 5, "name": cityData.area, "item": `${window.location.origin}/escorts/${slug}` },
         ]

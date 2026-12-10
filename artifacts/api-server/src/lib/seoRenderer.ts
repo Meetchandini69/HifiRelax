@@ -390,7 +390,7 @@ async function resolveMetaForPath(
 
   // ── /escorts/:slug (city or area) ────────────────────────────────────────
   const locMatch = path.match(/^\/escorts\/([^/]+)$/);
-  if (locMatch) {
+  if (locMatch && path !== "/escorts/tamilnadu") {
     const slug = locMatch[1];
     try {
       const cityR = await pool.query(
@@ -477,8 +477,8 @@ if (areaR.rows.length > 0) {
     path.startsWith("/api") ||
     path.includes(".");
 
-  if (!isKnownRoute && /^\/[^/]+$/.test(path)) {
-    const stateSlug = path.slice(1);
+  if (path === "/escorts/tamilnadu" || !isKnownRoute && /^\/[^/]+$/.test(path)) {
+    const stateSlug = path.split("/").pop()!;
     try {
       const sr = await pool.query(
         `SELECT DISTINCT state FROM ec_locations WHERE state_slug = $1 LIMIT 1`,

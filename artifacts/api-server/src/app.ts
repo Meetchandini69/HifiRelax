@@ -41,6 +41,11 @@ app.get("/health", (_req, res) => {
   res.json({ status: "ok", ts: new Date().toISOString() });
 });
 
+app.get("/tamilnadu", (req, res) => {
+  const query = req.originalUrl.indexOf("?");
+  res.redirect(301, "/escorts/tamilnadu" + (query < 0 ? "" : req.originalUrl.slice(query)));
+});
+
 app.use("/api", router);
 app.use(robotsRouter);
 

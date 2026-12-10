@@ -1,3 +1,4 @@
+import { statePath } from "@/lib/statePath";
 import { useEffect, useState } from "react";
 import { useParams, Link } from "wouter";
 import { api } from "@/lib/api";
@@ -71,7 +72,7 @@ export default function ProfilePage() {
   // Full silo breadcrumb: Escorts → State → City → Area → Profile
   const breadcrumbItems = [
     { label: "Escorts", href: "/escorts" },
-    ...(profile.state_slug ? [{ label: profile.state, href: `/${profile.state_slug}` }] : []),
+    ...(profile.state_slug ? [{ label: profile.state, href: statePath(profile.state_slug) }] : []),
     ...(profile.city_slug  ? [{ label: profile.city,  href: `/escorts/${profile.city_slug}` }] : []),
     ...(profile.area_slug  ? [{ label: profile.area,  href: `/escorts/${profile.area_slug}` }] : []),
     { label: profile.name },
@@ -178,7 +179,7 @@ export default function ProfilePage() {
           "itemListElement": [
             { "@type": "ListItem", "position": 1, "name": "Home", "item": `${window.location.origin}/` },
             { "@type": "ListItem", "position": 2, "name": "Escorts", "item": `${window.location.origin}/escorts` },
-            ...(profile.state_slug ? [{ "@type": "ListItem", "position": 3, "name": profile.state, "item": `${window.location.origin}/${profile.state_slug}` }] : []),
+            ...(profile.state_slug ? [{ "@type": "ListItem", "position": 3, "name": profile.state, "item": `${window.location.origin}${statePath(profile.state_slug)}` }] : []),
             ...(profile.city_slug  ? [{ "@type": "ListItem", "position": 4, "name": profile.city,  "item": `${window.location.origin}/escorts/${profile.city_slug}` }] : []),
             ...(profile.area_slug  ? [{ "@type": "ListItem", "position": 5, "name": profile.area,  "item": `${window.location.origin}/escorts/${profile.area_slug}` }] : []),
             { "@type": "ListItem", "position": 6, "name": profile.title, "item": `${window.location.origin}/escorts/${profile.area_slug}/${profile.slug}` },

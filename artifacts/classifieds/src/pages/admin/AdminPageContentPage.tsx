@@ -25,7 +25,7 @@ export interface ContentSection {
   id: string;
   heading: string;
   heading_level: "h3" | "h4" | "h5";
-  placement: "top" | "bottom";
+  placement: "top" | "sidebar" | "bottom";
   content_html: string;
 }
 
@@ -123,9 +123,11 @@ function FAQEditor({ faq, onChange }: { faq: FAQ[]; onChange: (f: FAQ[]) => void
 }
 
 function ContentSectionsEditor({
+  allowSidebar,
   sections,
   onChange,
 }: {
+  allowSidebar: boolean;
   sections: ContentSection[];
   onChange: (sections: ContentSection[]) => void;
 }) {
@@ -180,6 +182,7 @@ function ContentSectionsEditor({
             >
               <option value="bottom">Bottom</option>
               <option value="top">Top</option>
+              {allowSidebar && <option value="sidebar">District sidebar</option>}
             </select>
           </div>
           <div className="mb-2 flex gap-2" role="group" aria-label={`Editor mode for content section ${index + 1}`}>
@@ -367,10 +370,11 @@ function PageEditor({
               Content Sections ({form.content_sections.length})
             </label>
             <ContentSectionsEditor
+              allowSidebar={form.page_type === "state"}
               sections={form.content_sections}
               onChange={content_sections => set("content_sections", content_sections)}
             />
-            <p className="mt-1 text-xs text-gray-400">Use Display position to show a section at the top of the page body or keep it in the bottom SEO content area.</p>
+            <p className="mt-1 text-xs text-gray-400">Use Top for a short local introduction and Bottom for detailed content. {form.page_type === "state" && "Choose District sidebar to add district names and links as a list."}</p>
           </div>
 
           {/* FAQs */}

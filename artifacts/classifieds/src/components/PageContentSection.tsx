@@ -8,7 +8,7 @@ interface ContentSection {
   heading?: string | null;
   heading_level?: "h3" | "h4" | "h5";
   content_html?: string | null;
-  placement?: "top" | "bottom";
+  placement?: "top" | "sidebar" | "bottom";
 }
 
 interface PageContentSectionProps {
@@ -19,7 +19,7 @@ interface PageContentSectionProps {
   locationName?: string;
   showContent?: boolean;
   showFAQ?: boolean;
-  contentPlacement?: "top" | "bottom" | "all";
+  contentPlacement?: "top" | "sidebar" | "bottom" | "all";
   className?: string;
 }
 
@@ -66,7 +66,7 @@ export default function PageContentSection({
     ? sectionsWithContent.filter(section =>
         contentPlacement === "all" || (section.placement || "bottom") === contentPlacement
       )
-    : contentPlacement === "top"
+    : (contentPlacement === "top" || contentPlacement === "sidebar")
       ? []
       : fallbackHtml;
   const pageHeading = content_heading || (locationName ? `About Escorts in ${locationName}` : "About This Page");

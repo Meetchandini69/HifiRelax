@@ -1,3 +1,4 @@
+import { statePath } from "@/lib/statePath";
 import { useState, useEffect, useRef } from "react";
 import { useLocation } from "wouter";
 import { X, Search, MapPin, ChevronDown } from "lucide-react";
@@ -127,7 +128,7 @@ export default function SearchModal({ open, onClose }: SearchModalProps) {
     } else if (citySlug) {
       navigate(`/escorts/${citySlug}`);
     } else if (stateSlug) {
-      navigate(`/${stateSlug}`);
+      navigate(statePath(stateSlug));
     } else {
       navigate("/escorts");
     }

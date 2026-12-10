@@ -79,7 +79,7 @@ export async function generateSitemaps(siteUrl: string): Promise<SitemapResult> 
     { url: toUrl("/"), label: "Home", section: "Home" },
     { url: toUrl("/escorts"), label: "Browse All Escorts", section: "Listings" },
     { url: toUrl("/blog"), label: "Blog", section: "Blog" },
-    ...states.map(location => ({ url: toUrl(pathFor(location.state_slug)), label: location.state, section: "States" })),
+    ...states.map(location => ({ url: toUrl(location.state_slug === "tamilnadu" ? "/escorts/tamilnadu" : pathFor(location.state_slug)), label: location.state, section: "States" })),
     ...cities.map(location => ({ url: toUrl(pathFor("escorts", location.city_slug)), label: location.city, section: "Cities" })),
     ...areas.map(location => ({ url: toUrl(pathFor("escorts", location.area_slug)), label: `${location.area} (${location.city})`, section: "Areas" })),
     ...profiles.map(profile => ({ url: toUrl(pathFor("escorts", profile.area_slug, profile.slug)), label: profile.slug, section: "Profiles" })),

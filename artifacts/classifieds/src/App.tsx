@@ -1,4 +1,4 @@
-import { Switch, Route, Router as WouterRouter } from "wouter";
+import { Switch, Redirect, Route, Router as WouterRouter } from "wouter";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { SettingsProvider } from "@/contexts/SettingsContext";
@@ -55,8 +55,10 @@ function Router() {
 
       <Route path="/escorts" component={ListingsPage} />
       <Route path="/escorts/:slug/:profile_slug" component={ProfilePage} />
+      <Route path="/tamilnadu"><Redirect to="/escorts/tamilnadu" replace /></Route>
+      <Route path="/escorts/tamilnadu"><StatePage slug="tamilnadu" /></Route>
       <Route path="/escorts/:slug" component={LocationPage} />
-      <Route path="/:state_slug" component={StatePage} />
+      <Route path="/:state_slug"><StatePage /></Route>
       <Route component={NotFound} />
     </Switch>
   );
