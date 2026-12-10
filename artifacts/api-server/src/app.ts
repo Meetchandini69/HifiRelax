@@ -7,6 +7,7 @@ import { robotsRouter } from "./routes/robots.js";
 import { logger } from "./lib/logger";
 import { distExists, getDistDir, getPublicSiteUrl, renderWithMeta } from "./lib/seoRenderer.js";
 import { generateSitemaps } from "./lib/sitemap.js";
+import { isWorkers } from "./lib/runtime.js";
 
 const app: Express = express();
 
@@ -83,16 +84,35 @@ app.get("/sitemap.html", async (_req, res) => {
   }
 });
 
+// Google Search Console verification file, served from the DB so it also
+// works on Cloudflare Workers (which cannot write it to disk).
+app.get(/^\/google[a-zA-Z0-9._-]*\.html$/, async (req, res, next) => {
+  try {
+    const result = await pool.query(
+      "SELECT key, value FROM ec_settings WHERE key IN ('gsc_filename', 'gsc_content')"
+    );
+    const settings = Object.fromEntries(result.rows.map((row: { key: string; value: string }) => [row.key, row.value]));
+    const filename = (settings.gsc_filename || "").trim().replace(/[^a-zA-Z0-9.\-_]/g, "");
+    if (!filename || req.path !== `/${filename}` || !settings.gsc_content?.trim()) { next(); return; }
+    res.set("Cache-Control", "public, max-age=3600").type("text/html").send(settings.gsc_content);
+  } catch (err) {
+    next(err);
+  }
+});
+
 // ─── Serve SEO files (sitemap, GSC verification) from classifieds/public ──────
-const publicDir = resolve(process.cwd(), "../classifieds/public");
-app.use(express.static(publicDir, {
-  setHeaders(res, filePath) {
-    // Cache sitemaps for 1 hour
-    if (/\.(xml|html)$/i.test(filePath)) {
-      res.setHeader("Cache-Control", "public, max-age=3600");
-    }
-  },
-}));
+// (Node only — on Workers the static-assets binding serves public/ files.)
+if (!isWorkers) {
+  const publicDir = resolve(process.cwd(), "../classifieds/public");
+  app.use(express.static(publicDir, {
+    setHeaders(res, filePath) {
+      // Cache sitemaps for 1 hour
+      if (/\.(xml|html)$/i.test(filePath)) {
+        res.setHeader("Cache-Control", "public, max-age=3600");
+      }
+    },
+  }));
+}
 
 // ─── Serve built frontend with SSR metadata (production only) ─────────────────
 //
@@ -105,22 +125,26 @@ app.use(express.static(publicDir, {
 // frontend, so this block is skipped automatically.
 // ─────────────────────────────────────────────────────────────────────────────
 
-if (distExists()) {
-  const dir = getDistDir();
-  logger.info({ dir }, "Serving static frontend with SSR metadata");
+// On Workers, static files are served by the assets binding before the Worker
+// runs, and index.html is fetched from it by seoRenderer (see worker.ts).
+if (isWorkers || distExists()) {
+  if (!isWorkers) {
+    const dir = getDistDir();
+    logger.info({ dir }, "Serving static frontend with SSR metadata");
 
-  // Static assets (JS/CSS/images) — Vite filenames contain content hashes,
-  // so we can cache them at the Cloudflare edge indefinitely.
-  app.use(
-    express.static(dir, {
-      index: false, // never auto-serve index.html — we inject meta first
-      setHeaders(res, filePath) {
-        if (/\.(js|css|woff2?|ttf|eot|svg|png|jpe?g|gif|webp|ico|map)$/i.test(filePath)) {
-          res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
-        }
-      },
-    }),
-  );
+    // Static assets (JS/CSS/images) — Vite filenames contain content hashes,
+    // so we can cache them at the Cloudflare edge indefinitely.
+    app.use(
+      express.static(dir, {
+        index: false, // never auto-serve index.html — we inject meta first
+        setHeaders(res, filePath) {
+          if (/\.(js|css|woff2?|ttf|eot|svg|png|jpe?g|gif|webp|ico|map)$/i.test(filePath)) {
+            res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
+          }
+        },
+      }),
+    );
+  }
 
   // Catch-all HTML handler — injects SSR metadata then serves index.html.
   //

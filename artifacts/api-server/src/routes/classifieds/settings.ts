@@ -1,7 +1,8 @@
 import { Router } from "express";
 import { pool } from "@workspace/db";
 import { requireAuth, requireAdmin, type AuthRequest } from "./middleware.js";
-import bcrypt from "bcryptjs";
+import { hashPassword, verifyPassword } from "../../lib/password.js";
+import { isWorkers } from "../../lib/runtime.js";
 import { writeFileSync, mkdirSync, existsSync, readdirSync, unlinkSync } from "fs";
 import { resolve } from "path";
 import { getPublicSiteUrl, invalidateSettingsCache } from "../../lib/seoRenderer.js";
@@ -82,10 +83,10 @@ router.put("/profile", requireAdmin as any, async (req: AuthRequest, res) => {
     const user = userQ.rows[0];
 
     if (password) {
-      const ok = await bcrypt.compare(current_password || "", user.password);
+      const { ok } = await verifyPassword(current_password || "", user.password_hash);
       if (!ok) return res.status(400).json({ error: "Current password is incorrect" });
-      const hashed = await bcrypt.hash(password, 10);
-      await pool.query("UPDATE ec_users SET name=$1, email=$2, password=$3 WHERE id=$4",
+      const hashed = await hashPassword(password);
+      await pool.query("UPDATE ec_users SET name=$1, email=$2, password_hash=$3 WHERE id=$4",
         [name || user.name, email || user.email, hashed, user.id]);
     } else {
       await pool.query("UPDATE ec_users SET name=$1, email=$2 WHERE id=$3",
@@ -178,9 +179,6 @@ router.post("/seo-files", requireAdmin as any, async (req, res) => {
   }
   const { sitemap_xml, sitemap_html, gsc_filename, gsc_content, gsc_meta } = req.body as Record<string, string>;
   try {
-    const publicDir = getPublicDir();
-    if (!existsSync(publicDir)) mkdirSync(publicDir, { recursive: true });
-
     // Save to DB
     const entries: [string, string][] = [
       ["sitemap_xml", sitemap_xml ?? ""],
@@ -194,6 +192,20 @@ router.post("/seo-files", requireAdmin as any, async (req, res) => {
     }
     if (sitemapMode !== undefined) await setSetting("sitemap_mode", sitemapMode);
     if (robots !== undefined) await setSetting("robots_txt", robots.replace(/^\uFEFF/, ""));
+
+    // On Node, also mirror the files into classifieds/public. Workers have no
+    // writable disk; there the Worker serves these files from ec_settings.
+    if (!isWorkers) writeSeoFiles({ sitemap_xml, sitemap_html, gsc_filename, gsc_content });
+
+    res.json({ success: true });
+  } catch (err: any) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+function writeSeoFiles({ sitemap_xml, sitemap_html, gsc_filename, gsc_content }: Record<string, string | undefined>) {
+    const publicDir = getPublicDir();
+    if (!existsSync(publicDir)) mkdirSync(publicDir, { recursive: true });
 
     // Write sitemap.xml
     if (sitemap_xml?.trim()) {
@@ -217,12 +229,7 @@ router.post("/seo-files", requireAdmin as any, async (req, res) => {
       const safeName = gsc_filename.trim().replace(/[^a-zA-Z0-9.\-_]/g, "");
       writeFileSync(resolve(publicDir, safeName), gsc_content, "utf-8");
     }
-
-    res.json({ success: true });
-  } catch (err: any) {
-    res.status(500).json({ error: err.message });
-  }
-});
+}
 
 // Admin: generate sitemap XML + HTML from live DB data
 router.get("/generate-sitemap", requireAdmin as any, async (_req, res) => {

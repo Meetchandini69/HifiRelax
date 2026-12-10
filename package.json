@@ -25,7 +25,8 @@
       "@swc/core",
       "esbuild",
       "msw",
-      "unrs-resolver"
+      "unrs-resolver",
+      "workerd"
     ]
   },
   "devDependencies": {

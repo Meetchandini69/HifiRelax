@@ -47,3 +47,11 @@ Thumbs.db
 # Replit
 .cache/
 .local/
+
+# Cloudflare Workers
+.wrangler/
+.dev.vars
+.dev.vars.*
+
+# Private SEO audit work
+.seo-work/

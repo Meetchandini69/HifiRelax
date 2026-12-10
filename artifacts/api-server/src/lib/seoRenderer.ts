@@ -63,8 +63,24 @@ export function invalidateSettingsCache(): void {
 
 let _htmlCache: string | null = null;
 
-function loadIndexHtml(): string | null {
+// On Cloudflare Workers there is no dist/ on disk: the Worker entry installs a
+// loader that fetches index.html from the static-assets binding instead.
+let _indexHtmlLoader: (() => Promise<string | null>) | null = null;
+
+export function setIndexHtmlLoader(loader: () => Promise<string | null>): void {
+  _indexHtmlLoader = loader;
+}
+
+export function hasIndexHtmlLoader(): boolean {
+  return _indexHtmlLoader !== null;
+}
+
+async function loadIndexHtml(): Promise<string | null> {
   if (_htmlCache) return _htmlCache;
+  if (_indexHtmlLoader) {
+    _htmlCache = await _indexHtmlLoader();
+    return _htmlCache;
+  }
   for (const p of getDistCandidates("index.html")) {
     if (existsSync(p)) {
       _htmlCache = readFileSync(p, "utf-8");
@@ -204,7 +220,7 @@ function getIndexSiteUrl(html: string): string {
 
 export async function getPublicSiteUrl(): Promise<string> {
   const settings = await getSettings();
-  return normalizeSiteUrl(settings.site_url || "") || getIndexSiteUrl(loadIndexHtml() || "");
+  return normalizeSiteUrl(settings.site_url || "") || getIndexSiteUrl((await loadIndexHtml()) || "");
 }
 
 function textFromHtml(value: string): string {
@@ -531,7 +547,7 @@ if (areaR.rows.length > 0) {
  * Returns null if the dist directory hasn't been built yet (dev mode).
  */
 export async function renderWithMeta(reqPath: string): Promise<{ html: string; statusCode: number; robots: string } | null> {
-  const html = loadIndexHtml();
+  const html = await loadIndexHtml();
   if (!html) return null;
 
   const path     = reqPath.split("?")[0].replace(/\/+$/, "") || "/";

@@ -1,0 +1,54 @@
+// Cloudflare Workers deployment (free plan) for the API + React frontend.
+// Deploy:  pnpm --filter @workspace/api-server run cf:deploy
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "hifirelax",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat"],
+
+  // Served only on the real domain; www redirects to it in src/worker.ts.
+  // The workers.dev / preview URLs are off so search engines don't see a
+  // duplicate copy of the site.
+  "routes": [
+    { "pattern": "vipnightqueens.com", "custom_domain": true },
+    { "pattern": "www.vipnightqueens.com", "custom_domain": true }
+  ],
+  "workers_dev": false,
+  "preview_urls": false,
+
+  // The built React app. Files that exist here are served directly by
+  // Cloudflare (free, not counted against Worker requests). Everything else
+  // (page routes, /api, missing files) goes to the Worker.
+  "assets": {
+    "directory": "../classifieds/dist",
+    "binding": "ASSETS",
+    "not_found_handling": "none",
+    // Paths the Worker must handle even though a static file exists:
+    // "/" (meta tags injected into index.html) and DB-editable SEO files.
+    "run_worker_first": ["/", "/api/*", "/robots.txt", "/sitemap.xml", "/sitemap.html"]
+  },
+
+  // pino needs worker threads/stdout; use console-based shims on Workers.
+  "alias": {
+    "pino": "./src/shims/pino.ts",
+    "pino-http": "./src/shims/pino-http.ts"
+  },
+
+  "vars": {
+    "NODE_ENV": "production"
+  },
+
+  // Secrets (not in this file):
+  //   wrangler secret put DATABASE_URL
+  //   wrangler secret put SESSION_SECRET
+  //
+  // Hyperdrive (free plan) keeps DB connections warm near the Neon database;
+  // the Worker prefers it over DATABASE_URL. Query caching is disabled so the
+  // admin panel always sees fresh data.
+  // For `wrangler dev`, set CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE
+  // to a local Postgres URL.
+  "hyperdrive": [{ "binding": "HYPERDRIVE", "id": "39c11edbe1974916953b134f0ce062ef" }],
+
+  "observability": { "enabled": true }
+}

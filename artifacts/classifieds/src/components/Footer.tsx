@@ -112,6 +112,16 @@ export default function Footer() {
             <p className="text-xs text-white/80">{copyright}</p>
           </div>
         )}
+
+        {/* Compliance badges: adult-content label and copyright/takedown policy */}
+        <div className="mt-4 flex items-center justify-center sm:justify-end gap-3">
+          <a href="https://www.rtalabel.org/?content=parents" target="_blank" rel="noopener noreferrer" aria-label="RTA - Restricted To Adults">
+            <img src="/rta-badge.svg" alt="RTA - Restricted To Adults" width={88} height={31} loading="lazy" />
+          </a>
+          <Link href="/pages/dmca-policy" aria-label="DMCA Policy">
+            <img src="/dmca-badge.svg" alt="DMCA Policy" width={88} height={31} loading="lazy" />
+          </Link>
+        </div>
       </div>
     </footer>
   );

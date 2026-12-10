@@ -216,6 +216,30 @@ The blog table is created by the existing `schema/schema.sql` startup migration.
 
 ## Cloudflare Deployment
 
+### Option 0 — Cloudflare Workers, free plan (API + frontend in one Worker)
+
+The Express app runs on Workers via `cloudflare:node` (entry: `artifacts/api-server/src/worker.ts`,
+config: `artifacts/api-server/wrangler.jsonc`). The React build is served as static assets
+(free, not counted as Worker requests); page routes go through the Worker so SEO meta tags are still injected.
+
+```bash
+cd artifacts/api-server
+npx wrangler login
+npx wrangler secret put DATABASE_URL      # Postgres reachable from the internet (Railway public URL, Neon, Supabase…)
+npx wrangler secret put SESSION_SECRET    # same value as Railway, so existing logins stay valid
+pnpm run migrate                          # schema + seed; uses DATABASE_URL from your local .env
+pnpm run cf:deploy                        # builds the frontend and deploys
+```
+
+Notes:
+- **Migrations do not run on Workers.** Run `pnpm run migrate` (pointing `.env` at the production DB) whenever `schema/` changes.
+- **Optional Hyperdrive** (free): `npx wrangler hyperdrive create hifirelax-db --connection-string="postgres://…"`, then uncomment the `hyperdrive` block in `wrangler.jsonc`.
+- **Passwords:** new hashes use PBKDF2 (fits the 10 ms CPU limit). Old bcrypt hashes still work and are upgraded on next login.
+  If a login fails with error 1102, reset that password from your machine:
+  `pnpm run set-password -- user@example.com 'new-password'`.
+- **Local test:** put `DATABASE_URL` and `SESSION_SECRET` in `artifacts/api-server/.dev.vars`, then `pnpm run cf:dev`.
+- **Logs:** `npx wrangler tail` or the Cloudflare dashboard.
+
 ### Option 1 — Cloudflare Proxy (Simplest)
 Deploy your server on any VPS (DigitalOcean, Hetzner, Railway), point your domain through Cloudflare DNS with the orange cloud enabled. No code changes needed.
 

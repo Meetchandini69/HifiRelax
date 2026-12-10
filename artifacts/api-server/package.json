@@ -10,7 +10,12 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run --config vitest.config.ts",
     "test:watch": "vitest --config vitest.config.ts",
-    "test:coverage": "vitest run --config vitest.config.ts --coverage"
+    "test:coverage": "vitest run --config vitest.config.ts --coverage",
+    "migrate": "node ./build.mjs && node --import=./load-env.mjs ./dist/migrate.mjs",
+    "set-password": "node ./build.mjs && node --import=./load-env.mjs ./dist/set-password.mjs",
+    "cf:build-frontend": "cross-env BASE_PATH=/ NODE_ENV=production pnpm --filter @workspace/classifieds run build",
+    "cf:dev": "pnpm run cf:build-frontend && wrangler dev",
+    "cf:deploy": "pnpm run cf:build-frontend && wrangler deploy"
   },
   "dependencies": {
     "@workspace/api-zod": "workspace:*",
@@ -21,6 +26,7 @@
     "drizzle-orm": "catalog:",
     "express": "^5",
     "jsonwebtoken": "^9.0.3",
+    "pg": "^8.20.0",
     "pino": "^9",
     "pino-http": "^10",
     "sanitize-html": "^2.18.1"
@@ -32,6 +38,7 @@
     "@types/express": "^5.0.6",
     "@types/jsonwebtoken": "^9.0.10",
     "@types/node": "catalog:",
+    "@types/pg": "^8.18.0",
     "@types/sanitize-html": "^2.16.2",
     "@types/supertest": "^7.2.0",
     "@vitest/coverage-v8": "^4.1.4",
@@ -41,6 +48,7 @@
     "pino-pretty": "^13",
     "supertest": "^7.2.2",
     "thread-stream": "3.1.0",
-    "vitest": "^4.1.4"
+    "vitest": "^4.1.4",
+    "wrangler": "^4.172.1"
   }
 }
