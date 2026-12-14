@@ -97,7 +97,7 @@ export default function StatePage({ slug }: { slug?: string } = {}) {
             { label: data.state },
           ]} />
           <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 mt-3">
-            Escorts in {data.state}
+            {pageContent?.content_heading?.trim() || `Escorts in ${data.state}`}
           </h1>
           <p className="text-gray-500 text-sm mt-1">
             Browse escort listings across all cities in {data.state} — {totalListings} active listings
@@ -106,6 +106,7 @@ export default function StatePage({ slug }: { slug?: string } = {}) {
       </div>
 
       <PageContentSection
+        headingInHeader
         content_heading={pageContent?.content_heading}
         content_html={pageContent?.content_html}
         content_sections={pageContent?.content_sections}
@@ -182,6 +183,7 @@ export default function StatePage({ slug }: { slug?: string } = {}) {
 
       </div>
       <PageContentSection
+        headingInHeader
         content_heading={pageContent?.content_heading}
         content_html={pageContent?.content_html}
         content_sections={pageContent?.content_sections}

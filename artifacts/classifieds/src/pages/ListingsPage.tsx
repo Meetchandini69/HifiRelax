@@ -73,7 +73,7 @@ export default function ListingsPage() {
           </div>
           <div className="flex items-center justify-between">
             <h1 className="text-xl font-bold text-gray-900">
-              {currentTitle === "All Escorts" ? "Browse All Escorts" : `Escorts in ${currentTitle}`}
+              {pageContent?.content_heading?.trim() || (currentTitle === "All Escorts" ? "Browse All Escorts" : `Escorts in ${currentTitle}`)}
             </h1>
             <span className="text-sm text-gray-500">{total} listings</span>
           </div>
@@ -81,6 +81,7 @@ export default function ListingsPage() {
       </div>
 
       <PageContentSection
+        headingInHeader
         content_heading={pageContent?.content_heading}
         content_html={pageContent?.content_html}
         content_sections={pageContent?.content_sections}
@@ -180,6 +181,7 @@ export default function ListingsPage() {
         </div>
       </div>
       <PageContentSection
+        headingInHeader
         content_heading={pageContent?.content_heading}
         content_html={pageContent?.content_html}
         content_sections={pageContent?.content_sections}

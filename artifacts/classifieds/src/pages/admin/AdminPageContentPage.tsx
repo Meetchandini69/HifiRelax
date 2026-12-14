@@ -362,10 +362,11 @@ function PageEditor({
 
           {/* Content heading */}
           <div>
-            <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1.5">
-              Section Heading (optional — defaults to page name)
+            <label htmlFor="directory-page-heading" className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1.5">
+              Page heading (H1, optional)
             </label>
             <input
+              id="directory-page-heading"
               value={form.content_heading}
               onChange={e => set("content_heading", e.target.value)}
               placeholder="e.g. Escorts in Coimbatore — Premium Verified Profiles"
@@ -378,6 +379,7 @@ function PageEditor({
             <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-gray-500">
               Guide sections and quick navigation ({form.content_sections.length})
             </label>
+            {form.page_type !== "custom" && <p className="mb-3 text-sm text-gray-600">Choose Top to display rich text below the page heading and above the listings. Leave the section heading blank for a paragraph-only introduction.</p>}
             <ContentSectionsEditor
               allowSidebar={form.page_type !== "custom"}
               sections={form.content_sections}

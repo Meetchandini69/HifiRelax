@@ -210,7 +210,7 @@ if (isState && slug) return <Redirect to={statePath(slug)} replace />;
               <div className="flex items-center justify-between gap-4 mt-2">
                 <div>
                   <h1 className="text-xl font-bold text-gray-900">
-                    Escorts in {selectedAreaName || cityData.city}
+                    {pageContent?.content_heading?.trim() || `Escorts in ${selectedAreaName || cityData.city}`}
                   </h1>
                   <p className="text-gray-500 text-sm mt-1">
                     {cityData.state} · {cityData.areas?.length || 0} areas
@@ -222,6 +222,7 @@ if (isState && slug) return <Redirect to={statePath(slug)} replace />;
           </div>
 
           <PageContentSection
+            headingInHeader
             content_heading={pageContent?.content_heading}
             content_html={pageContent?.content_html}
             content_sections={pageContent?.content_sections}
@@ -341,6 +342,7 @@ if (isState && slug) return <Redirect to={statePath(slug)} replace />;
 
         </div>
         <PageContentSection
+          headingInHeader
           content_heading={pageContent?.content_heading}
           content_html={pageContent?.content_html}
           content_sections={pageContent?.content_sections}
@@ -362,7 +364,7 @@ if (isState && slug) return <Redirect to={statePath(slug)} replace />;
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
           <Breadcrumb items={breadcrumbItems} />
           <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 mt-3">
-            Escorts in {cityData.area}, {cityData.city}
+            {pageContent?.content_heading?.trim() || `Escorts in ${cityData.area}, ${cityData.city}`}
           </h1>
           <p className="text-gray-500 text-sm mt-1">
             {cityData.state} · {total} active listings in {cityData.area}
@@ -371,6 +373,7 @@ if (isState && slug) return <Redirect to={statePath(slug)} replace />;
       </div>
 
       <PageContentSection
+        headingInHeader
         content_heading={pageContent?.content_heading}
         content_html={pageContent?.content_html}
         content_sections={pageContent?.content_sections}
@@ -382,15 +385,6 @@ if (isState && slug) return <Redirect to={statePath(slug)} replace />;
       />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {/* SEO paragraph */}
-        <div className="bg-white border border-gray-200 rounded-xl p-5 mb-6">
-          <p className="text-gray-600 text-sm leading-relaxed">
-            Find verified independent escort profiles in <strong>{cityData.area}, {cityData.city}</strong>.
-            All profiles on EliteEscorts are manually approved. Browse listings, view photos, and contact directly via phone or WhatsApp.
-            All escorts are adults (18+) and operate independently.
-          </p>
-        </div>
-
         <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_17rem]"><div>
         {/* Profiles */}
         {profiles.length === 0 ? (
@@ -433,6 +427,7 @@ if (isState && slug) return <Redirect to={statePath(slug)} replace />;
 
     </div>
     <PageContentSection
+      headingInHeader
       content_heading={pageContent?.content_heading}
       content_html={pageContent?.content_html}
       content_sections={pageContent?.content_sections}

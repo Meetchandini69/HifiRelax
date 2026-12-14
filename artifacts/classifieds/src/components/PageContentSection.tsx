@@ -17,6 +17,7 @@ interface PageContentSectionProps {
   content_sections?: ContentSection[] | null;
   faq_json?: FAQ[] | null;
   locationName?: string;
+  headingInHeader?: boolean;
   showContent?: boolean;
   showFAQ?: boolean;
   contentPlacement?: "top" | "sidebar" | "bottom" | "all";
@@ -51,6 +52,7 @@ export default function PageContentSection({
   content_sections,
   faq_json,
   locationName,
+  headingInHeader = false,
   showContent = true,
   showFAQ = true,
   contentPlacement = "all",
@@ -74,7 +76,7 @@ export default function PageContentSection({
   const hasContent = displaySections.length > 0;
   const shouldShowContent = showContent && hasContent;
   const shouldShowFAQ = showFAQ && hasFAQ;
-  const shouldShowPageHeading = !(contentPlacement === "bottom" && hasTopSections);
+  const shouldShowPageHeading = !headingInHeader && !(contentPlacement === "bottom" && hasTopSections);
 
   const anchor = (index: number) => `guide-${contentPlacement}-${encodeURIComponent(displaySections[index].id || String(index + 1))}`;
   useEffect(() => {
