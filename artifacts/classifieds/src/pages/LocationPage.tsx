@@ -154,7 +154,7 @@ const questions = localityQuestions([cityData?.area, cityData?.city, cityData?.s
   if (loading) {
     return (
       <div className="min-h-screen bg-gray-50"><Navbar />
-        <div className="max-w-5xl mx-auto px-4 py-10 animate-pulse">
+        <div className="max-w-7xl mx-auto px-4 py-10 animate-pulse">
           <div className="h-4 bg-gray-200 rounded w-1/2 mb-4" />
           <div className="h-8 bg-gray-200 rounded w-2/3 mb-8" />
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
@@ -359,7 +359,7 @@ if (isState && slug) return <Redirect to={statePath(slug)} replace />;
     <div className="min-h-screen bg-gray-50">
       <Navbar />
       <div className="bg-white border-b border-gray-200">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
           <Breadcrumb items={breadcrumbItems} />
           <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 mt-3">
             Escorts in {cityData.area}, {cityData.city}
@@ -378,10 +378,10 @@ if (isState && slug) return <Redirect to={statePath(slug)} replace />;
         locationName={cityData ? (locType !== "area" ? cityData.city : cityData.area) : undefined}
         showFAQ={false}
         contentPlacement="top"
-        className="max-w-5xl pt-8 pb-0"
+        className="max-w-7xl pt-8 pb-0"
       />
 
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* SEO paragraph */}
         <div className="bg-white border border-gray-200 rounded-xl p-5 mb-6">
           <p className="text-gray-600 text-sm leading-relaxed">

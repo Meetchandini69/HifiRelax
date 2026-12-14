@@ -61,7 +61,7 @@ export default function StatePage({ slug }: { slug?: string } = {}) {
   if (loading) {
     return (
       <div className="min-h-screen bg-gray-50"><Navbar />
-        <div className="max-w-5xl mx-auto px-4 py-10 animate-pulse">
+        <div className="max-w-7xl mx-auto px-4 py-10 animate-pulse">
           <div className="h-4 bg-gray-200 rounded w-1/3 mb-6" />
           <div className="h-10 bg-gray-200 rounded w-2/3 mb-4" />
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
@@ -91,7 +91,7 @@ export default function StatePage({ slug }: { slug?: string } = {}) {
 
       {/* Header */}
       <div className="bg-white border-b border-gray-200">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
           <Breadcrumb items={[
             { label: "Escorts", href: "/escorts" },
             { label: data.state },
@@ -113,10 +113,10 @@ export default function StatePage({ slug }: { slug?: string } = {}) {
         locationName={data?.state}
         showFAQ={false}
         contentPlacement="top"
-        className="max-w-5xl pt-8 pb-0"
+        className="max-w-7xl pt-8 pb-0"
       />
 
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_16rem]">
         <div>
         {/* City cards */}
@@ -188,7 +188,7 @@ export default function StatePage({ slug }: { slug?: string } = {}) {
         faq_json={questions}
         locationName={data?.state}
         contentPlacement="bottom"
-        className="max-w-5xl"
+        className="max-w-7xl"
       />
       <Footer />
     </div>
