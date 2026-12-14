@@ -14,8 +14,8 @@
     "migrate": "node ./build.mjs && node --import=./load-env.mjs ./dist/migrate.mjs",
     "set-password": "node ./build.mjs && node --import=./load-env.mjs ./dist/set-password.mjs",
     "cf:build-frontend": "cross-env BASE_PATH=/ NODE_ENV=production pnpm --filter @workspace/classifieds run build",
-    "cf:dev": "pnpm run cf:build-frontend && wrangler dev",
-    "cf:deploy": "pnpm run cf:build-frontend && wrangler deploy"
+    "cf:dev": "wrangler dev",
+    "cf:deploy": "wrangler deploy"
   },
   "dependencies": {
     "@workspace/api-zod": "workspace:*",
