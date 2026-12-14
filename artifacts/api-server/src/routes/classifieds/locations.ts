@@ -133,10 +133,20 @@ router.get("/area/:area_slug", async (req, res) => {
 
     // Listing Count
     const countResult = await pool.query(
-      `SELECT COUNT(*)::int AS listing_count
-       FROM ec_profiles
-       WHERE location_id = $1
-       AND status='approved'`,
+      `WITH listings AS (
+         SELECT id, services, verified, photos FROM ec_profiles
+         WHERE location_id = $1 AND status = 'approved'
+       )
+       SELECT COUNT(*)::int AS listing_count,
+         COUNT(*) FILTER (WHERE verified AND cardinality(photos) > 0)::int AS verified_count,
+         ARRAY(
+           SELECT min(trim(service)) FROM listings CROSS JOIN LATERAL unnest(services) AS s(service)
+           WHERE trim(service) <> ''
+           GROUP BY lower(trim(service))
+           ORDER BY count(DISTINCT id) DESC, lower(trim(service))
+           LIMIT 5
+         ) AS popular_services
+       FROM listings`,
       [area.id]
     );
 
@@ -175,6 +185,8 @@ router.get("/area/:area_slug", async (req, res) => {
     res.json({
       ...area,
       listing_count: listingCount,
+      verified_count: countResult.rows[0].verified_count,
+      popular_services: countResult.rows[0].popular_services,
       meta_title: metaTitle,
       meta_description: metaDescription,
     });

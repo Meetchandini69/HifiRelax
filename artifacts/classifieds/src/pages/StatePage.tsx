@@ -1,3 +1,4 @@
+import LocationIntroduction from "@/components/LocationIntroduction";
 import { localityQuestions } from "../../../../lib/publicSeo";
 import { statePath } from "@/lib/statePath";
 import { useEffect, useState } from "react";
@@ -105,7 +106,7 @@ export default function StatePage({ slug }: { slug?: string } = {}) {
         </div>
       </div>
 
-      <PageContentSection
+      <LocationIntroduction place={data}
         headingInHeader
         content_heading={pageContent?.content_heading}
         content_html={pageContent?.content_html}

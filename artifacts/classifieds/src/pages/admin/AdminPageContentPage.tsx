@@ -380,6 +380,11 @@ function PageEditor({
               Guide sections and quick navigation ({form.content_sections.length})
             </label>
             {form.page_type !== "custom" && <p className="mb-3 text-sm text-gray-600">Choose Top to display rich text below the page heading and above the listings. Leave the section heading blank for a paragraph-only introduction.</p>}
+            {["area", "city", "state"].includes(form.page_type) && <p className="mb-3 text-sm text-gray-600">
+              Without a Top section, the page uses its automatic location introduction. In a Top section, use <code>{"{{state}}, {{profileCount}}"}</code>
+              {form.page_type !== "state" && <code>{", {{city}}"}</code>}
+              {form.page_type === "area" && <code>{", {{area}}, {{verifiedCount}}, {{services}}, {{minPrice}}, {{maxPrice}}"}</code>}.
+            </p>}
             <ContentSectionsEditor
               allowSidebar={form.page_type !== "custom"}
               sections={form.content_sections}

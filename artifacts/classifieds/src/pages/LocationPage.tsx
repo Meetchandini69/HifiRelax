@@ -1,3 +1,4 @@
+import LocationIntroduction from "@/components/LocationIntroduction";
 import { localityQuestions } from "../../../../lib/publicSeo";
 import { statePath } from "@/lib/statePath";
 import { useEffect, useState } from "react";
@@ -221,7 +222,7 @@ if (isState && slug) return <Redirect to={statePath(slug)} replace />;
             </div>
           </div>
 
-          <PageContentSection
+          <LocationIntroduction place={cityData}
             headingInHeader
             content_heading={pageContent?.content_heading}
             content_html={pageContent?.content_html}
@@ -372,7 +373,7 @@ if (isState && slug) return <Redirect to={statePath(slug)} replace />;
         </div>
       </div>
 
-      <PageContentSection
+      <LocationIntroduction place={cityData}
         headingInHeader
         content_heading={pageContent?.content_heading}
         content_html={pageContent?.content_html}
