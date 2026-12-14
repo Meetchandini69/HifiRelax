@@ -1,3 +1,4 @@
+import { localityQuestions } from "../../../../lib/publicSeo";
 import { statePath } from "@/lib/statePath";
 import { useEffect, useState } from "react";
 import { useParams, Link } from "wouter";
@@ -7,7 +8,8 @@ import Breadcrumb from "@/components/Breadcrumb";
 import { useSEO } from "@/hooks/useSEO";
 import Footer from "@/components/Footer";
 import PageContentSection from "@/components/PageContentSection";
-import ProfileCard from "@/components/ProfileCard";
+import ProfileResults from "@/components/ProfileResults";
+import DirectorySidebar from "@/components/DirectorySidebar";
 import { MapPin, Users, ArrowRight, Building2 } from "lucide-react";
 
 const tamilNaduDistricts = [
@@ -31,14 +33,23 @@ export default function StatePage({ slug }: { slug?: string } = {}) {
 
   useEffect(() => {
     if (!state_slug) return;
+    let active = true;
+    setLoading(true);
+    setNotFound(false);
+    setPageContent(null);
     api.getStatePage(state_slug)
-      .then(setData)
-      .catch(() => setNotFound(true))
-      .finally(() => setLoading(false));
-    api.getPageContent(`state_${state_slug}`).then(setPageContent).catch(() => {});
+      .then(result => { if (active) setData(result); })
+      .catch(() => { if (active) setNotFound(true); })
+      .finally(() => { if (active) setLoading(false); });
+    api.getPageContent(`state_${state_slug}`).then(result => { if (active) setPageContent(result); }).catch(() => {});
+    return () => { active = false; };
   }, [state_slug]);
 
+  const questions = localityQuestions(data?.state, pageContent?.faq_json);
   useSEO({
+    locality: data || undefined,
+    questions,
+    ready: !!data && !loading,
     title: data ? `Escorts in ${data.state} – Browse by City` : "State Escorts",
     description: data
       ? `Find verified escort listings across all cities in ${data.state}. Browse escorts in ${data.cities?.map((c: any) => c.city).join(", ")}.`
@@ -98,7 +109,7 @@ export default function StatePage({ slug }: { slug?: string } = {}) {
         content_heading={pageContent?.content_heading}
         content_html={pageContent?.content_html}
         content_sections={pageContent?.content_sections}
-        faq_json={pageContent?.faq_json}
+        faq_json={questions}
         locationName={data?.state}
         showFAQ={false}
         contentPlacement="top"
@@ -106,8 +117,7 @@ export default function StatePage({ slug }: { slug?: string } = {}) {
       />
 
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className={state_slug === "tamilnadu" || pageContent?.content_sections?.some((section: any) => section.placement === "sidebar")
-          ? "grid gap-6 lg:grid-cols-[minmax(0,1fr)_16rem]" : ""}>
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_16rem]">
         <div>
         {/* City cards */}
         <h2 className="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2">
@@ -143,16 +153,13 @@ export default function StatePage({ slug }: { slug?: string } = {}) {
               <Users size={18} className="text-rose-600" />
               Featured Profiles in {data.state}
             </h2>
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
-              {data.featured_profiles.map((profile: any) => (
-                <ProfileCard key={profile.id} p={profile} />
-              ))}
-            </div>
+            <ProfileResults profiles={data.featured_profiles} />
           </section>
         )}
 
         </div>
         <aside aria-label="District directory">
+          {state_slug !== "tamilnadu" && <DirectorySidebar place={data} />}
           {state_slug === "tamilnadu" && !pageContent?.content_sections?.some((section: any) => section.placement === "sidebar" && section.content_html?.trim()) && (
             <div className="rounded-xl border border-gray-200 bg-white p-5">
               <h2 className="mb-3 text-lg font-bold">Districts of Tamil Nadu</h2>
@@ -171,22 +178,14 @@ export default function StatePage({ slug }: { slug?: string } = {}) {
             className="p-0 sm:px-0 lg:px-0" />
         </aside>
         </div>
-        {/* Schema.org breadcrumb JSON-LD */}
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
-          "@context": "https://schema.org",
-          "@type": "BreadcrumbList",
-          "itemListElement": [
-            { "@type": "ListItem", "position": 1, "name": "Home", "item": `${window.location.origin}/` },
-            { "@type": "ListItem", "position": 2, "name": "Escorts", "item": `${window.location.origin}/escorts` },
-            { "@type": "ListItem", "position": 3, "name": data.state, "item": `${window.location.origin}${statePath(data.state_slug)}` },
-          ]
-        })}} />
+
+
       </div>
       <PageContentSection
         content_heading={pageContent?.content_heading}
         content_html={pageContent?.content_html}
         content_sections={pageContent?.content_sections}
-        faq_json={pageContent?.faq_json}
+        faq_json={questions}
         locationName={data?.state}
         contentPlacement="bottom"
         className="max-w-5xl"

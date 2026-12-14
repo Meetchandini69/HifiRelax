@@ -162,8 +162,8 @@ if (isWorkers || distExists()) {
   // Requests for asset files (any path ending in a file extension) get a
   // 404 — they should have been served by express.static above.
   app.use(async (req, res, next) => {
-    // Only intercept GET requests
-    if (req.method !== "GET") { next(); return; }
+    // Only intercept GET and HEAD requests (HEAD gets headers only)
+    if (req.method !== "GET" && req.method !== "HEAD") { next(); return; }
 
     // Pass asset-looking paths through to the default 404 handler
     if (/\.[a-z0-9]{1,8}$/i.test(req.path)) { next(); return; }

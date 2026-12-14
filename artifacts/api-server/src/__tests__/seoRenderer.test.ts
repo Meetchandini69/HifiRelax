@@ -24,6 +24,17 @@ beforeEach(() => {
 });
 
 describe("server-rendered SEO metadata", () => {
+  it("links a city collection to its breadcrumb and published FAQ", async () => {
+    query.mockResolvedValueOnce({ rows: [{ city: "Chennai", city_slug: "chennai", state: "Tamil Nadu", state_slug: "tamilnadu" }] } as any);
+    query.mockResolvedValueOnce({ rows: [{ faq_json: [{ q: "Which city is covered?", a: "Chennai." }] }] } as any);
+    const result = await renderWithMeta("/escorts/chennai");
+    const graph = JSON.parse(result!.html.match(/data-seo-schema="1">([^<]+)</)![1])["@graph"];
+    expect(graph[0]["@type"]).toBe("CollectionPage");
+    expect(graph[0].breadcrumb["@id"]).toBe(graph[1]["@id"]);
+    expect(graph[1].itemListElement.map((item: { name: string }) => item.name)).toEqual(["Home", "Escorts", "Tamil Nadu", "Chennai"]);
+    expect(graph[2].mainEntity[0].acceptedAnswer.text).toBe("Chennai.");
+  });
+
   it("uses custom-page title, content description, and absolute canonical URL", async () => {
     query.mockResolvedValueOnce({
       rows: [{

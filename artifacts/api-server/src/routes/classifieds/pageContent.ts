@@ -72,7 +72,7 @@ pageContentRouter.get("/admin/all-pages", requireAuth, requireAdmin, async (_req
   // Fixed: all listings
   const lKey = "listings_all";
   pages.push({
-    page_key: lKey, page_type: "listings", page_name: "All Escorts (Browse Page)",
+    page_key: lKey, page_type: "listings", page_name: "India / All listings",
     slug_ref: "", has_content: contentMap.has(lKey),
     content_heading: contentMap.get(lKey)?.content_heading || null,
     faq_count: (contentMap.get(lKey)?.faq_json || []).length,
@@ -85,7 +85,7 @@ pageContentRouter.get("/admin/all-pages", requireAuth, requireAdmin, async (_req
       seenStates.add(l.state_slug);
       const key = `state_${l.state_slug}`;
       pages.push({
-        page_key: key, page_type: "state", page_name: `${l.state} (State Page)`,
+        page_key: key, page_type: "state", page_name: `India / ${l.state}`,
         slug_ref: l.state_slug, has_content: contentMap.has(key),
         content_heading: contentMap.get(key)?.content_heading || null,
         faq_count: (contentMap.get(key)?.faq_json || []).length,
@@ -100,7 +100,7 @@ pageContentRouter.get("/admin/all-pages", requireAuth, requireAdmin, async (_req
       seenCities.add(l.city_slug);
       const key = `city_${l.city_slug}`;
       pages.push({
-        page_key: key, page_type: "city", page_name: `${l.city} (City Page)`,
+        page_key: key, page_type: "city", page_name: `India / ${l.state} / ${l.city}`,
         slug_ref: l.city_slug, has_content: contentMap.has(key),
         content_heading: contentMap.get(key)?.content_heading || null,
         faq_count: (contentMap.get(key)?.faq_json || []).length,
@@ -112,7 +112,7 @@ pageContentRouter.get("/admin/all-pages", requireAuth, requireAdmin, async (_req
   for (const l of locs.rows) {
     const key = `area_${l.area_slug}`;
     pages.push({
-      page_key: key, page_type: "area", page_name: `${l.area}, ${l.city} (Area Page)`,
+      page_key: key, page_type: "area", page_name: `India / ${l.state} / ${l.city} / ${l.area}`,
       slug_ref: l.area_slug, has_content: contentMap.has(key),
       content_heading: contentMap.get(key)?.content_heading || null,
       faq_count: (contentMap.get(key)?.faq_json || []).length,

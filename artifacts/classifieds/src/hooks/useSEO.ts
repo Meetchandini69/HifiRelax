@@ -1,3 +1,4 @@
+import { pageGraph, type Locality, type Question } from "../../../../lib/publicSeo";
 import { useEffect } from "react";
 import { useLocation } from "wouter";
 import { useSettings } from "@/contexts/SettingsContext";
@@ -47,6 +48,11 @@ function setRobots(value: string) {
 }
 
 interface SEOOptions {
+  locality?: Locality;
+  questions?: Question[];
+  ready?: boolean;
+  privatePage?: boolean;
+  image?: string;
   title: string;
   description?: string;
   canonical?: string;      // full URL (backward compat)
@@ -55,7 +61,7 @@ interface SEOOptions {
   appendSiteName?: boolean;
 }
 
-export function useSEO({ title, description, canonical, canonicalPath, seoKey, appendSiteName = true }: SEOOptions) {
+export function useSEO({ locality, questions, ready = true, privatePage = false, image, title, description, canonical, canonicalPath, seoKey, appendSiteName = true }: SEOOptions) {
   const { settings } = useSettings();
   const [currentPath] = useLocation();
   const siteName = settings.site_name || "EliteEscorts";
@@ -80,8 +86,9 @@ export function useSEO({ title, description, canonical, canonicalPath, seoKey, a
 
     const finalTitle     = overrideTitle || title;
     const finalDesc      = overrideDesc  || description || "";
-    const finalCanonical = overrideCanonical || resolvedCanonical;
-    const finalOgImage   = overrideOgImage || ogImage;
+    let finalCanonical = resolvedCanonical;
+    try { finalCanonical = new URL(overrideCanonical || resolvedCanonical, canonicalBase).href; } catch {}
+    const finalOgImage   = overrideOgImage || image || ogImage || canonicalBase + "/opengraph.jpg";
 
     const documentTitle = finalTitle ? (appendSiteName ? `${finalTitle} | ${siteName}` : finalTitle) : siteName;
     document.title = documentTitle;
@@ -89,7 +96,8 @@ export function useSEO({ title, description, canonical, canonicalPath, seoKey, a
 
     setOgMeta("og:title", documentTitle);
     setOgMeta("og:description", finalDesc);
-    setOgMeta("og:type",        "website");
+    setOgMeta("og:type", currentPath.startsWith("/blog/") ? "article" : "website");
+    setOgMeta("og:site_name", siteName);
     if (finalOgImage) setOgMeta("og:image", finalOgImage);
     setOgMeta("og:url",    finalCanonical);
 
@@ -99,9 +107,9 @@ export function useSEO({ title, description, canonical, canonicalPath, seoKey, a
     if (finalOgImage) setMeta("twitter:image", finalOgImage);
 
     setCanonical(finalCanonical);
-    setRobots(overrideRobots);
-    setJsonLd(overrideSchema);
+    setRobots(ready && !privatePage ? overrideRobots : "noindex, nofollow");
+    setJsonLd(ready && !privatePage ? overrideSchema || JSON.stringify(pageGraph(currentPath, finalCanonical, finalTitle, finalDesc, locality, questions)) : "");
 
-    return () => { document.title = siteName; setRobots(""); };
-  }, [title, description, resolvedCanonical, currentPath, seoKey, settings, appendSiteName]);
+    return () => { document.title = siteName; setRobots(""); setJsonLd(""); };
+  }, [title, description, resolvedCanonical, currentPath, seoKey, settings, appendSiteName, locality, questions, ready, privatePage, image]);
 }

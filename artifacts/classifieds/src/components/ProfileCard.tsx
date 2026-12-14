@@ -12,7 +12,7 @@ interface Profile {
   verified?: boolean;
 }
 
-export default function ProfileCard({ p }: { p: Profile }) {
+export default function ProfileCard({ p, list = false }: { p: Profile; list?: boolean }) {
   const href = `/escorts/${p.area_slug}/${p.slug}`;
   const photos = p.photos ?? [];
   const hasGallery = p.gallery_boost_active && photos.length > 1;
@@ -23,11 +23,11 @@ export default function ProfileCard({ p }: { p: Profile }) {
   const currentPhoto = hasGallery ? photos[slideIdx] : photos[0];
 
   return (
-    <article className={`bg-white border border-gray-200 rounded-xl overflow-hidden hover:shadow-md transition-all duration-200 group ${
+    <article className={`bg-white border border-gray-200 rounded-xl overflow-hidden hover:shadow-md transition-all duration-200 group ${list ? "grid grid-cols-[30%_minmax(0,1fr)] sm:grid-cols-[11rem_minmax(0,1fr)]" : ""} ${
       isTrending ? "ring-2 ring-rose-400 ring-offset-1" : ""
     }`}>
       <Link href={href}>
-        <div className="relative aspect-[4/3] bg-gray-100 overflow-hidden">
+        <div className={`relative bg-gray-100 overflow-hidden ${list ? "h-full min-h-32" : "aspect-[4/3]"}`}>
           {currentPhoto ? (
             <img
               src={currentPhoto}
@@ -110,6 +110,7 @@ export default function ProfileCard({ p }: { p: Profile }) {
           <MapPin size={11} />
           {p.area}, {p.city}
         </div>
+        {list && p.description && <p className="mb-3 line-clamp-2 text-sm text-gray-600">{p.description}</p>}
         {p.services && p.services.length > 0 && (
           <div className="flex flex-wrap gap-1 mb-3">
             {p.services.slice(0, 3).map((s: string) => (
@@ -118,7 +119,7 @@ export default function ProfileCard({ p }: { p: Profile }) {
               </span>
             ))}
             {p.services.length > 3 && (
-              <span className="text-[10px] text-gray-400">+{p.services.length - 3}</span>
+              <span className="text-[10px] text-gray-500">+{p.services.length - 3}</span>
             )}
           </div>
         )}

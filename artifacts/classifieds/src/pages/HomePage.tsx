@@ -1,3 +1,4 @@
+import "./directory-home.css";
 import { statePath } from "@/lib/statePath";
 import { useEffect, useState } from "react";
 import { Link } from "wouter";
@@ -14,40 +15,7 @@ import {
   Star, Phone, Eye, Lock, Zap, Users, ChevronDown, ChevronUp, Heart, ArrowRight,
 } from "lucide-react";
 
-const FAQ_DATA = [
-  {
-    q: "Is this service completely discreet and confidential?",
-    a: "Yes. We take privacy very seriously. Your details are never shared with third parties. All browsing is secure and all communications between you and the escorts are private.",
-  },
-  {
-    q: "Are all profiles verified and real?",
-    a: "Every profile submitted goes through a manual admin review process before going live. We verify age (18+), authenticity, and ensure the listing meets our community guidelines.",
-  },
-  {
-    q: "How do I book an escort from this platform?",
-    a: "Browse profiles, find one that interests you, and use the contact details (phone, WhatsApp, or Telegram) listed on their profile to reach out directly. We are a listing platform — bookings are arranged directly between you and the companion.",
-  },
-  {
-    q: "What does boosting a listing do?",
-    a: "Boosted listings appear at the top of all search results above free listings. Featured, Premium, and VIP plans offer different levels of priority placement, badge visibility, and duration.",
-  },
-  {
-    q: "Can I post my own listing?",
-    a: "Yes. Register for a free account, go to your dashboard, and click 'Post New Ad'. Your listing will be reviewed within 24 hours. Free accounts can post 1 listing. Boost to unlock more slots.",
-  },
-  {
-    q: "Are the services legal?",
-    a: "EliteEscorts is an advertising platform for independent adult companionship services. All profiles are of adults aged 18+. We do not facilitate or endorse illegal activities. Users must comply with local laws.",
-  },
-  {
-    q: "How do I report a suspicious profile?",
-    a: "Use the contact email in the footer to report any suspicious, underage, or fraudulent listings. We act on reports within 24 hours.",
-  },
-  {
-    q: "What payment methods do you accept for boost plans?",
-    a: "Boost plans are managed by submitting a request from your dashboard. Our admin will contact you to process payment via UPI, bank transfer, or other methods. Once paid, the boost is applied immediately.",
-  },
-];
+import { FAQ_DATA } from "../../../../lib/homeQuestions";
 
 const HOW_TO_STEPS = [
   {
@@ -90,7 +58,7 @@ function FAQItem({ q, a }: { q: string; a: string }) {
         className="w-full flex items-center justify-between px-5 py-4 text-left hover:bg-gray-50 transition-colors"
       >
         <span className="font-semibold text-gray-900 text-sm pr-4">{q}</span>
-        {open ? <ChevronUp size={16} className="text-rose-500 flex-shrink-0" /> : <ChevronDown size={16} className="text-gray-400 flex-shrink-0" />}
+        {open ? <ChevronUp size={16} className="text-rose-500 flex-shrink-0" /> : <ChevronDown size={16} className="text-gray-500 flex-shrink-0" />}
       </button>
       {open && (
         <div className="px-5 pb-4 text-sm text-gray-600 leading-relaxed border-t border-gray-100 pt-3">
@@ -110,6 +78,7 @@ export default function HomePage() {
 
   const { settings } = useSettings();
   useSEO({
+    questions: FAQ_DATA,
     title: "Verified Escort Profiles in Tamil Nadu",
     description: "Browse verified independent escort listings across Tamil Nadu — Chennai, Coimbatore, and more. Discreet, safe, and always up-to-date.",
     canonicalPath: "/",
@@ -124,59 +93,31 @@ export default function HomePage() {
 
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="directory-home min-h-screen">
       <SearchModal open={searchOpen} onClose={() => setSearchOpen(false)} />
       <Navbar />
 
       {/* ── HERO ── */}
-      <section className="relative bg-gradient-to-br from-gray-950 via-rose-950 to-gray-950 text-white overflow-hidden">
-        {/* Decorative blobs */}
-        <div className="absolute inset-0 pointer-events-none">
-          <div className="absolute -top-32 -left-32 w-96 h-96 bg-rose-600/20 rounded-full blur-3xl" />
-          <div className="absolute -bottom-20 -right-20 w-80 h-80 bg-pink-600/20 rounded-full blur-3xl" />
-        </div>
-        <div className="relative max-w-4xl mx-auto text-center py-20 px-4">
-          <div className="inline-flex items-center gap-2 bg-rose-600/20 border border-rose-500/30 rounded-full px-4 py-1.5 text-xs font-semibold text-rose-300 mb-6">
-            <Star size={12} className="fill-current" /> Tamil Nadu's #1 Escorts Classifieds
-          </div>
-          <h1 className="text-4xl sm:text-5xl font-black mb-4 leading-tight">
-            Find Verified Escorts<br />
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-rose-400 to-pink-400">Across Tamil Nadu</span>
-          </h1>
-          <p className="text-gray-300 text-base sm:text-lg mb-10 max-w-2xl mx-auto leading-relaxed">
-            {settings.site_tagline || "Verified independent escort listings across Tamil Nadu — discreet, safe, and always up-to-date"}
-          </p>
-          {/* Search trigger */}
-          <div className="flex flex-col sm:flex-row gap-3 max-w-lg mx-auto mb-10 justify-center">
-            <button
-              onClick={() => setSearchOpen(true)}
-              className="flex-1 flex items-center gap-3 bg-white/10 backdrop-blur text-white/70 border border-white/20 rounded-xl px-5 py-3 text-sm hover:bg-white/15 hover:border-white/30 transition-all text-left"
-            >
-              <MapPin size={16} className="text-rose-400 shrink-0" />
-              <span>Search by state, city or area…</span>
-            </button>
-            <button
-              onClick={() => setSearchOpen(true)}
-              className="bg-rose-600 hover:bg-rose-500 text-white font-bold px-6 py-3 rounded-xl text-sm transition-colors flex items-center gap-2 justify-center shrink-0"
-            >
-              <Search size={15} /> Search
+      <section className="directory-hero" data-enter>
+        <div className="directory-layout">
+          <div>
+            <h1>Find verified escorts <em>across Tamil Nadu.</em></h1>
+            <p>{settings.site_tagline || "Browse independent escort listings by state, city or area."}</p>
+            <button className="directory-search" onClick={() => setSearchOpen(true)}>
+              <Search size={19} /> Search by location <ArrowRight size={17} />
             </button>
           </div>
-
-          {/* Stat pills */}
-          <div className="flex flex-wrap justify-center gap-4 text-sm">
-            {[
-              { icon: CheckCircle, label: `${stats?.approved || "0"}+ Active Escorts Profiles`, color: "text-green-400" },
-              { icon: Users, label: `${stats?.users || "0"}+ Members`, color: "text-blue-400" },
-              { icon: MapPin, label: `${states.length} States Covered`, color: "text-yellow-400" },
-              { icon: Clock, label: "24/7 Available", color: "text-purple-400" },
-            ].map(({ icon: Icon, label, color }) => (
-              <span key={label} className="flex items-center gap-1.5 bg-white/10 border border-white/10 rounded-full px-4 py-1.5">
-                <Icon size={13} className={color} /> {label}
-              </span>
+          <nav className="directory-cities" aria-label="Browse by city">
+            <h2>Browse by city</h2>
+            {["Chennai", "Coimbatore"].map(city => (
+              <Link key={city} href={`/escorts/${city.toLowerCase()}`}>
+                {city}<ArrowRight size={22} aria-hidden="true" />
+              </Link>
             ))}
-          </div>
+            <Link className="directory-all" href="/escorts">View all listings <ArrowRight size={16} /></Link>
+          </nav>
         </div>
+        {stats && <div className="directory-stats"><span><strong>{stats.approved}</strong> active profiles</span><span><strong>{stats.users}</strong> members</span></div>}
       </section>
 
       {/* ── BROWSE BY LOCATION ── */}
@@ -212,7 +153,7 @@ export default function HomePage() {
 
           {/* Popular area quick links */}
           <div className="mt-6">
-            <p className="text-xs font-semibold text-gray-400 uppercase tracking-widest mb-3">Popular Areas</p>
+            <p className="text-xs font-semibold text-gray-500 uppercase tracking-widest mb-3">Popular Areas</p>
             <div className="flex flex-wrap gap-2">
               {[
                 { label: "Coimbatore Escorts", href: "/escorts/coimbatore" },
@@ -251,9 +192,9 @@ export default function HomePage() {
           </div>
 
           {featured.length === 0 ? (
-            <div className="text-center py-16 text-gray-400">
+            <div className="text-center py-16 text-gray-500">
               <p className="text-sm">No approved listings yet.</p>
-              <Link href="/dashboard/post" className="mt-3 inline-block text-rose-600 font-semibold text-sm hover:underline">Be the first to post →</Link>
+              <Link href="/dashboard/post" className="mt-3 inline-block text-rose-700 font-semibold text-sm hover:underline">Be the first to post →</Link>
             </div>
           ) : (
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
@@ -266,7 +207,7 @@ export default function HomePage() {
       {/* ── HOW TO HIRE ── */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
         <div className="text-center mb-10">
-          <div className="inline-flex items-center gap-2 bg-rose-50 border border-rose-200 rounded-full px-4 py-1.5 text-xs font-semibold text-rose-600 mb-4">
+          <div className="inline-flex items-center gap-2 bg-rose-50 border border-rose-200 rounded-full px-4 py-1.5 text-xs font-semibold text-rose-700 mb-4">
             <Heart size={12} className="fill-current" /> Simple 4-Step Process
           </div>
           <h2 className="text-3xl font-black text-gray-900 mb-2">How to Find a Companion</h2>
@@ -301,7 +242,7 @@ export default function HomePage() {
         <div className="max-w-7xl mx-auto">
           <div className="text-center mb-10">
             <h2 className="text-3xl font-black mb-2">Why Choose VipNightQueens?</h2>
-            <p className="text-gray-400 text-sm">Tamil Nadu's most trusted adult Independent Escorts classifieds platform</p>
+            <p className="text-gray-300 text-sm">Tamil Nadu's most trusted adult Independent Escorts classifieds platform</p>
           </div>
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
             {WHY_US.map(({ icon: Icon, title, desc }) => (
@@ -310,7 +251,7 @@ export default function HomePage() {
                   <Icon size={20} className="text-rose-400" />
                 </div>
                 <h3 className="font-bold text-white mb-2">{title}</h3>
-                <p className="text-gray-400 text-sm leading-relaxed">{desc}</p>
+                <p className="text-gray-300 text-sm leading-relaxed">{desc}</p>
               </div>
             ))}
           </div>
@@ -334,12 +275,12 @@ export default function HomePage() {
           <h2 className="text-lg font-bold text-gray-900 mb-3">Escort Services in Tamil Nadu</h2>
           <p className="text-sm text-gray-600 leading-relaxed mb-4">
             VipNightQueens is Tamil Nadu's premier independent escort service classifieds platform. We host verified independent escort profiles
-            from major cities including <Link href="/escorts/coimbatore" className="text-rose-600 hover:underline">Coimbatore</Link> and{" "}
-            <Link href="/escorts/chennai" className="text-rose-600 hover:underline">Chennai</Link>, covering key areas like{" "}
-            <Link href="/escorts/gandhipuram" className="text-rose-600 hover:underline">Gandhipuram</Link>,{" "}
-            <Link href="/escorts/rs-puram" className="text-rose-600 hover:underline">RS Puram</Link>,{" "}
-            <Link href="/escorts/anna-nagar" className="text-rose-600 hover:underline">Anna Nagar</Link>, and{" "}
-            <Link href="/escorts/t-nagar" className="text-rose-600 hover:underline">T Nagar</Link>.
+            from major cities including <Link href="/escorts/coimbatore" className="text-rose-700 underline underline-offset-2 hover:text-rose-800">Coimbatore</Link> and{" "}
+            <Link href="/escorts/chennai" className="text-rose-700 underline underline-offset-2 hover:text-rose-800">Chennai</Link>, covering key areas like{" "}
+            <Link href="/escorts/gandhipuram" className="text-rose-700 underline underline-offset-2 hover:text-rose-800">Gandhipuram</Link>,{" "}
+            <Link href="/escorts/rs-puram" className="text-rose-700 underline underline-offset-2 hover:text-rose-800">RS Puram</Link>,{" "}
+            <Link href="/escorts/anna-nagar" className="text-rose-700 underline underline-offset-2 hover:text-rose-800">Anna Nagar</Link>, and{" "}
+            <Link href="/escorts/t-nagar" className="text-rose-700 underline underline-offset-2 hover:text-rose-800">T Nagar</Link>.
           </p>
           <div className="grid sm:grid-cols-3 gap-6 mt-6">
             {[

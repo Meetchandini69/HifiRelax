@@ -55,6 +55,7 @@ export default function Navbar() {
               <button
                 onClick={() => setSearchOpen(true)}
                 title="Search by location"
+                aria-label="Search by location"
                 className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-gray-200 text-gray-500 hover:text-rose-600 hover:border-rose-300 hover:bg-rose-50 transition-all text-sm"
               >
                 <Search size={15} />
@@ -73,7 +74,7 @@ export default function Navbar() {
                     {user.role === "admin" ? <Shield size={14} style={{ color: primary }} /> : null}
                     {user.name.split(" ")[0]}
                   </Link>
-                  <button onClick={logout} className="hidden sm:flex items-center gap-1 text-gray-500 hover:text-gray-700 p-1.5 rounded-lg hover:bg-gray-100 transition-colors">
+                  <button onClick={logout} aria-label="Log out" title="Log out" className="hidden sm:flex items-center gap-1 text-gray-500 hover:text-gray-700 p-1.5 rounded-lg hover:bg-gray-100 transition-colors">
                     <LogOut size={16} />
                   </button>
                 </>
@@ -87,7 +88,7 @@ export default function Navbar() {
                   </Link>
                 </>
               )}
-              <button onClick={() => setOpen(!open)} className="md:hidden p-1.5 text-gray-500 hover:text-gray-700">
+              <button onClick={() => setOpen(!open)} aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} aria-controls="mobile-menu" className="md:hidden p-3 -m-1.5 text-gray-500 hover:text-gray-700">
                 {open ? <X size={20} /> : <Menu size={20} />}
               </button>
             </div>
@@ -95,7 +96,7 @@ export default function Navbar() {
         </div>
 
         {open && (
-          <div className="md:hidden border-t border-gray-200 bg-white">
+          <div id="mobile-menu" className="md:hidden border-t border-gray-200 bg-white">
             <div className="flex flex-col p-4 gap-1 text-sm">
               <Link href="/blog" onClick={() => setOpen(false)} className="text-left text-gray-700 hover:text-rose-600 px-3 py-2 rounded-lg hover:bg-gray-50">Blog</Link>
               <button onClick={() => { setSearchOpen(true); setOpen(false); }} className="text-left text-gray-700 hover:text-rose-600 px-3 py-2 rounded-lg hover:bg-gray-50 flex items-center gap-2">

@@ -74,9 +74,9 @@ export default function RegisterPage() {
                 {accountType === "independent" && (
                   <CheckCircle size={15} className="absolute top-2 right-2 text-rose-500" />
                 )}
-                <User size={20} className={`mb-2 ${accountType === "independent" ? "text-rose-600" : "text-gray-400"}`} />
+                <User size={20} className={`mb-2 ${accountType === "independent" ? "text-rose-600" : "text-gray-500"}`} />
                 <p className="font-semibold text-sm text-gray-900">Independent</p>
-                <p className="text-xs text-gray-500 mt-0.5">1 profile listing, 1 photo</p>
+                <p className="text-xs text-gray-600 mt-0.5">1 profile listing, 1 photo</p>
               </button>
               <button
                 type="button"
@@ -90,9 +90,9 @@ export default function RegisterPage() {
                 {accountType === "agent" && (
                   <CheckCircle size={15} className="absolute top-2 right-2 text-rose-500" />
                 )}
-                <Users size={20} className={`mb-2 ${accountType === "agent" ? "text-rose-600" : "text-gray-400"}`} />
+                <Users size={20} className={`mb-2 ${accountType === "agent" ? "text-rose-600" : "text-gray-500"}`} />
                 <p className="font-semibold text-sm text-gray-900">Agent</p>
-                <p className="text-xs text-gray-500 mt-0.5">Up to 3 profiles, 3 photos each</p>
+                <p className="text-xs text-gray-600 mt-0.5">Up to 3 profiles, 3 photos each</p>
               </button>
             </div>
           </div>
@@ -124,7 +124,7 @@ export default function RegisterPage() {
                     placeholder="Min 6 characters"
                     className="w-full border border-gray-300 rounded-lg px-3.5 py-2.5 pr-10 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500"
                   />
-                  <button type="button" onClick={() => setShow(!show)} className="absolute right-3 top-2.5 text-gray-400 hover:text-gray-600">
+                  <button type="button" onClick={() => setShow(!show)} aria-label={show ? "Hide password" : "Show password"} aria-pressed={show} className="absolute right-2 top-1.5 p-1 rounded text-gray-500 hover:text-gray-600">
                     {show ? <EyeOff size={17} /> : <Eye size={17} />}
                   </button>
                 </div>
@@ -150,7 +150,7 @@ export default function RegisterPage() {
               </button>
             </form>
 
-            <p className="text-xs text-gray-400 mt-4 text-center">
+            <p className="text-xs text-gray-500 mt-4 text-center">
               By registering you confirm you are 18+ and agree to our terms.
             </p>
             <div className="mt-3 text-center text-sm text-gray-500">

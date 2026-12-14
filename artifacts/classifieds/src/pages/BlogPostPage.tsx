@@ -15,6 +15,8 @@ export default function BlogPostPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   useSEO({
+    ready: !!post,
+    image: post?.cover_image_url || undefined,
     title: post?.meta_title || post?.title || "Blog article",
     description: post?.meta_description || post?.excerpt || "Health, lifestyle and relationship articles.",
     canonicalPath: `/blog/${slug}`,
@@ -30,7 +32,7 @@ export default function BlogPostPage() {
   }, [slug]);
   return <div className="min-h-screen bg-gray-50"><Navbar />
     <main className="mx-auto max-w-3xl px-4 py-10">
-      <Link href="/blog" className="text-sm font-semibold text-rose-600 hover:underline">← Back to blog</Link>
+      <Link href="/blog" className="text-sm font-semibold text-rose-700 hover:underline">← Back to blog</Link>
       {loading ? <p className="mt-8" role="status">Loading article…</p> : error ? <p className="mt-8" role="alert">{error}</p> : post && <article className="mt-6">
         <p className="text-sm text-gray-500">{post.category} · <time dateTime={post.published_at || undefined}>{blogDate(post.published_at)}</time></p>
         <h1 className="mt-3 text-3xl font-bold leading-tight text-gray-900 break-words sm:text-4xl">{post.title}</h1>

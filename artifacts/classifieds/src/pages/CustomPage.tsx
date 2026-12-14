@@ -49,6 +49,7 @@ export default function CustomPage() {
     ? page.content_sections.map(section => section.content_html || "").join(" ")
     : page?.content_html || "";
   useSEO({
+    ready: !!page,
     title: page?.meta_title || title,
     description: page?.meta_description || getDescription(seoContent) || page?.content_heading || "",
     canonicalPath: `/pages/${slug}`,

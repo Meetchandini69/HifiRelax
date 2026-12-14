@@ -1,10 +1,12 @@
+import { localityQuestions } from "../../../../lib/publicSeo";
 import { statePath } from "@/lib/statePath";
 import { useEffect, useState } from "react";
-import { useParams, Link } from "wouter";
+import { useParams, Link, Redirect } from "wouter";
 import { api } from "@/lib/api";
 import Navbar from "@/components/Navbar";
 import Breadcrumb from "@/components/Breadcrumb";
-import ProfileCard from "@/components/ProfileCard";
+import ProfileResults from "@/components/ProfileResults";
+import DirectorySidebar from "@/components/DirectorySidebar";
 import { useSEO } from "@/hooks/useSEO";
 import Footer from "@/components/Footer";
 import PageContentSection from "@/components/PageContentSection";
@@ -27,16 +29,19 @@ export default function LocationPage() {
 useEffect(() => {
   if (!slug) return;
 
+  let active = true;
   setLoading(true);
   setNotFound(false);
 
   api.lookupLocation(slug)
     .then(async (loc) => {
+      if (!active) return;
       setLocType(loc.type);
 
       // STATE
       if (loc.type === "state") {
         const data = await api.getStatePage(slug);
+        if (!active) return;
         setCityData(data);
         setLoading(false);
         return;
@@ -45,12 +50,14 @@ useEffect(() => {
       // CITY
       if (loc.type === "city") {
         const data = await api.getCityPage(slug);
+        if (!active) return;
         setCityData(data);
         const listings = await api.getProfiles({
           ...(citySelectedArea ? { area_slug: citySelectedArea } : { city: data.city }),
           page: String(page),
           limit: "12",
         });
+        if (!active) return;
         setProfiles(listings.profiles || []);
         setTotal(listings.total || 0);
         setLoading(false);
@@ -65,10 +72,12 @@ useEffect(() => {
           limit: "12",
         });
 
+        if (!active) return;
         setProfiles(data.profiles || []);
         setTotal(data.total || 0);
 
         const areaInfo = await api.getAreaPage(slug);
+        if (!active) return;
         setCityData(areaInfo);
         setLoading(false);
         return;
@@ -78,10 +87,12 @@ useEffect(() => {
       setLoading(false);
     })
     .catch(() => {
+      if (!active) return;
       setNotFound(true);
       setLoading(false);
     });
 
+  return () => { active = false; };
 }, [slug, page, citySelectedArea]);
 
   useEffect(() => {
@@ -92,27 +103,13 @@ useEffect(() => {
 
   useEffect(() => {
     if (!slug || !locType) return;
-    let key = "";
-
-if (locType === "state") {
-  key = `state_${slug}`;
-} else if (locType === "city") {
-  key = `city_${slug}`;
-} else {
-  key = `area_${slug}`;
-}
-
-api.getPageContent(key)
-  .then(setPageContent)
-  .catch(() => {});
+    let active = true;
+    setPageContent(null);
+    api.getPageContent(`${locType}_${slug}`)
+      .then(content => { if (active) setPageContent(content); })
+      .catch(() => {});
+    return () => { active = false; };
   }, [slug, locType]);
-
-  useEffect(() => {
-    if (locType === "area" && slug) {
-      api.getProfiles({ area_slug: slug, page: String(page), limit: "12" })
-        .then(d => { setProfiles(d.profiles || []); setTotal(d.total || 0); });
-    }
-  }, [page, locType, slug]);
 
   const totalPages = Math.ceil(total / 12);
   const isState = locType === "state";
@@ -122,7 +119,11 @@ const isArea = locType === "area";
   const visibleCityAreas = localAreasExpanded ? cityAreas : cityAreas.slice(0, 5);
   const hasMoreCityAreas = cityAreas.length > 5;
 
-useSEO({
+const questions = localityQuestions([cityData?.area, cityData?.city, cityData?.state].filter(Boolean).join(", "), pageContent?.faq_json);
+  useSEO({
+    locality: cityData || undefined,
+    questions,
+    ready: !!cityData && !loading,
   title: cityData
     ? isState
       ? `Escorts in ${cityData.state}`
@@ -193,98 +194,7 @@ useSEO({
         { label: cityData.city, href: `/escorts/${cityData.city_slug}` },
         { label: cityData.area },
       ];
-if (isState) {
-  const totalListings =
-    cityData.cities?.reduce(
-      (sum: number, c: any) => sum + Number(c.listing_count || 0),
-      0
-    ) || 0;
-
-  return (
-    <>
-      <div className="min-h-screen bg-gray-50">
-        <Navbar />
-
-        <div className="bg-white border-b border-gray-200">
-          <div className="max-w-5xl mx-auto px-4 py-5">
-            <Breadcrumb items={breadcrumbItems} />
-
-            <h1 className="text-3xl font-bold mt-3">
-              Escorts in {cityData.state}
-            </h1>
-
-            <p className="text-gray-500 mt-2">
-              Browse escort listings across all cities in {cityData.state} —{" "}
-              {totalListings} active listings
-            </p>
-          </div>
-        </div>
-
-        <PageContentSection
-          content_heading={pageContent?.content_heading}
-          content_html={pageContent?.content_html}
-          content_sections={pageContent?.content_sections}
-          faq_json={pageContent?.faq_json}
-          locationName={cityData.state}
-          showFAQ={false}
-          contentPlacement="top"
-          className="max-w-5xl pt-8 pb-0"
-        />
-
-        <div className="max-w-5xl mx-auto px-4 py-8">
-    {/* SEO intro paragraph */}
-        <div className="bg-white border border-gray-200 rounded-xl p-5 mb-8">
-          <p className="text-gray-600 text-sm leading-relaxed">
-            Welcome to VipNightQueens – your trusted directory for verified independent escort profiles in <strong>{cityData.state}</strong>.
-            Our platform covers all major cities including <strong>{cityData.cities?.map((c: any) => c.city).join(", ")}</strong>.
-            Each profile is manually reviewed before going live. Browse by city below to find escorts near you.
-          </p>
-        </div>
-
-     <h2 className="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2">
-          <Building2 size={18} className="text-rose-600" />
-          Browse by City in {cityData.state}
-        </h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-10">
-          {cityData.cities?.map((city: any) => (
-            <Link
-              key={city.city_slug}
-              href={`/escorts/${city.city_slug}`}
-              className="bg-white border border-gray-200 rounded-xl p-5 hover:border-rose-300 hover:shadow-sm transition-all group"
-            >
-              <div className="flex items-start justify-between mb-3">
-                <div className="w-10 h-10 bg-rose-50 rounded-xl flex items-center justify-center group-hover:bg-rose-100 transition-colors">
-                  <MapPin size={18} className="text-rose-600" />
-                </div>
-                <ArrowRight size={16} className="text-gray-300 group-hover:text-rose-500 transition-colors mt-1" />
-              </div>
-              <h3 className="font-bold text-gray-900 text-base mb-1">{city.city} Escorts</h3>
-              <p className="text-xs text-gray-500 mb-3">{cityData.state}</p>
-              <div className="flex gap-3 text-xs text-gray-500">
-                <span className="flex items-center gap-1"><Building2 size={10} /> {city.area_count || 0} areas</span>
-                <span className="flex items-center gap-1"><Users size={10} /> {city.listing_count || 0} listings</span>
-              </div>
-            </Link>
-          ))}
-        </div>
-
-        </div>
-
-        <PageContentSection
-          content_heading={pageContent?.content_heading}
-          content_html={pageContent?.content_html}
-          content_sections={pageContent?.content_sections}
-          faq_json={pageContent?.faq_json}
-          locationName={cityData.state}
-          contentPlacement="bottom"
-        />
-
-        <Footer />
-      </div>
-    </>
-  );
-}      
-  // ─── CITY PAGE ────────────────────────────────────────────────────────────
+if (isState && slug) return <Redirect to={statePath(slug)} replace />;
   if (isCity) {
     const selectedAreaName = citySelectedArea
       ? cityData.areas?.find((a: any) => a.area_slug === citySelectedArea)?.area
@@ -315,7 +225,7 @@ if (isState) {
             content_heading={pageContent?.content_heading}
             content_html={pageContent?.content_html}
             content_sections={pageContent?.content_sections}
-            faq_json={pageContent?.faq_json}
+            faq_json={questions}
             locationName={cityData.city}
             showFAQ={false}
             contentPlacement="top"
@@ -323,9 +233,9 @@ if (isState) {
           />
 
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-            <div className="flex gap-6">
-              <aside className="hidden lg:block w-56 flex-shrink-0">
-                <div className="bg-white border border-gray-200 rounded-xl p-4 sticky top-20">
+            <div className="flex flex-col gap-6 lg:flex-row">
+              <aside className="order-last space-y-4 lg:w-64 lg:flex-shrink-0">
+                <div className="bg-white border border-gray-200 rounded-xl p-4">
                   <div className="flex items-center gap-2 font-semibold text-gray-900 text-sm mb-3">
                     <Filter size={15} className="text-rose-600" />
                     Filter by Area
@@ -336,7 +246,7 @@ if (isState) {
                   >
                     All Areas
                   </button>
-                  {visibleCityAreas.map((area: any) => (
+                  {cityAreas.map((area: any) => (
                     <button
                       key={area.area_slug}
                       onClick={() => { setCitySelectedArea(area.area_slug); setPage(1); }}
@@ -346,34 +256,8 @@ if (isState) {
                     </button>
                   ))}
                 </div>
-                <div className="bg-white border border-gray-200 rounded-xl p-4 mt-4">
-                  <div className="flex items-center gap-2 font-semibold text-gray-900 text-sm mb-3">
-                    <MapPin size={15} className="text-rose-600" />
-                    Local Areas in {cityData.city}
-                  </div>
-                  <div className="space-y-1">
-                    {visibleCityAreas.map((area: any) => (
-                      <Link
-                        key={area.area_slug}
-                        href={`/escorts/${area.area_slug}`}
-                        className="flex items-center gap-2 rounded-lg px-2.5 py-2 text-sm text-gray-600 hover:bg-rose-50 hover:text-rose-700 transition-colors"
-                      >
-                        <MapPin size={12} />
-                        <span>{area.area}</span>
-                      </Link>
-                    ))}
-                    {hasMoreCityAreas && (
-                      <button
-                        type="button"
-                        onClick={() => setLocalAreasExpanded(expanded => !expanded)}
-                        className="mt-2 flex w-full items-center justify-center gap-1 rounded-lg border border-gray-200 px-2.5 py-2 text-xs font-semibold text-rose-600 hover:border-rose-200 hover:bg-rose-50 transition-colors"
-                      >
-                        {localAreasExpanded ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
-                        {localAreasExpanded ? "Show less" : `Show more (${cityAreas.length - 5})`}
-                      </button>
-                    )}
-                  </div>
-                </div>
+                <DirectorySidebar place={cityData} current={slug} />
+                <PageContentSection content_sections={pageContent?.content_sections} contentPlacement="sidebar" showFAQ={false} className="p-0 sm:px-0 lg:px-0" />
               </aside>
 
               <div className="flex-1 min-w-0">
@@ -426,16 +310,14 @@ if (isState) {
 
                 {profiles.length === 0 ? (
                   <div className="text-center py-20">
-                    <p className="text-gray-400 text-sm">No approved listings found in this area.</p>
-                    <Link href="/dashboard/post" className="mt-4 inline-block text-rose-600 font-semibold text-sm hover:underline">
+                    <p className="text-gray-500 text-sm">No approved listings found in this area.</p>
+                    <Link href="/dashboard/post" className="mt-4 inline-block text-rose-700 font-semibold text-sm hover:underline">
                       Post your profile →
                     </Link>
                   </div>
                 ) : (
                   <>
-                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
-                      {profiles.map((p: any) => <ProfileCard key={p.id} p={p} />)}
-                    </div>
+                    <ProfileResults profiles={profiles} />
 
                     {totalPages > 1 && (
                       <div className="flex items-center justify-center gap-2 mt-8">
@@ -456,22 +338,13 @@ if (isState) {
             </div>
           </div>
 
-          <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
-            "@context": "https://schema.org",
-            "@type": "BreadcrumbList",
-            "itemListElement": [
-              { "@type": "ListItem", "position": 1, "name": "Home", "item": `${window.location.origin}/` },
-              { "@type": "ListItem", "position": 2, "name": "Escorts", "item": `${window.location.origin}/escorts` },
-              { "@type": "ListItem", "position": 3, "name": cityData.state, "item": `${window.location.origin}${statePath(cityData.state_slug)}` },
-              { "@type": "ListItem", "position": 4, "name": cityData.city, "item": `${window.location.origin}/escorts/${slug}` },
-            ]
-          })}} />
+
         </div>
         <PageContentSection
           content_heading={pageContent?.content_heading}
           content_html={pageContent?.content_html}
           content_sections={pageContent?.content_sections}
-          faq_json={pageContent?.faq_json}
+          faq_json={questions}
           locationName={cityData.city}
           contentPlacement="bottom"
         />
@@ -501,7 +374,7 @@ if (isState) {
         content_heading={pageContent?.content_heading}
         content_html={pageContent?.content_html}
         content_sections={pageContent?.content_sections}
-        faq_json={pageContent?.faq_json}
+        faq_json={questions}
         locationName={cityData ? (locType !== "area" ? cityData.city : cityData.area) : undefined}
         showFAQ={false}
         contentPlacement="top"
@@ -518,19 +391,18 @@ if (isState) {
           </p>
         </div>
 
+        <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_17rem]"><div>
         {/* Profiles */}
         {profiles.length === 0 ? (
           <div className="text-center py-16">
-            <p className="text-gray-400 text-sm mb-3">No approved listings in this area yet.</p>
-            <Link href="/dashboard/post" className="text-rose-600 font-semibold text-sm hover:underline">
+            <p className="text-gray-500 text-sm mb-3">No approved listings in this area yet.</p>
+            <Link href="/dashboard/post" className="text-rose-700 font-semibold text-sm hover:underline">
               Post your profile →
             </Link>
           </div>
         ) : (
           <>
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 mb-6">
-              {profiles.map(p => <ProfileCard key={p.id} p={p} />)}
-            </div>
+            <ProfileResults profiles={profiles} />
             {totalPages > 1 && (
               <div className="flex items-center justify-center gap-2 mt-6">
                 <button onClick={() => setPage(p => Math.max(1, p - 1))} disabled={page === 1}
@@ -547,33 +419,24 @@ if (isState) {
           </>
         )}
 
+        </div><aside><DirectorySidebar place={cityData} current={slug} /><PageContentSection content_sections={pageContent?.content_sections} contentPlacement="sidebar" showFAQ={false} className="p-0 sm:px-0 lg:px-0" /></aside></div>
         {/* Nearby cities */}
         <div className="mt-10 border-t border-gray-100 pt-8">
           <p className="text-xs text-gray-500 mb-1">Also browse:</p>
-          <Link href={`/escorts/${cityData.city_slug}`} className="inline-flex items-center gap-1 text-sm text-rose-600 hover:underline font-medium">
+          <Link href={`/escorts/${cityData.city_slug}`} className="inline-flex items-center gap-1 text-sm text-rose-700 hover:underline font-medium">
             <ArrowRight size={14} /> All escorts in {cityData.city}
           </Link>
         </div>
       </div>
 
       {/* JSON-LD */}
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
-        "@context": "https://schema.org",
-        "@type": "BreadcrumbList",
-        "itemListElement": [
-          { "@type": "ListItem", "position": 1, "name": "Home", "item": `${window.location.origin}/` },
-          { "@type": "ListItem", "position": 2, "name": "Escorts", "item": `${window.location.origin}/escorts` },
-          { "@type": "ListItem", "position": 3, "name": cityData.state, "item": `${window.location.origin}${statePath(cityData.state_slug)}` },
-          { "@type": "ListItem", "position": 4, "name": cityData.city, "item": `${window.location.origin}/escorts/${cityData.city_slug}` },
-          { "@type": "ListItem", "position": 5, "name": cityData.area, "item": `${window.location.origin}/escorts/${slug}` },
-        ]
-      })}} />
+
     </div>
     <PageContentSection
       content_heading={pageContent?.content_heading}
       content_html={pageContent?.content_html}
       content_sections={pageContent?.content_sections}
-      faq_json={pageContent?.faq_json}
+      faq_json={questions}
       locationName={cityData ? (locType !== "area" ? cityData.city : cityData.area) : undefined}
       contentPlacement="bottom"
     />

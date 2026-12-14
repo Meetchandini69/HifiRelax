@@ -1,35 +1,49 @@
-import { Switch, Redirect, Route, Router as WouterRouter } from "wouter";
+import { privatePageTitle } from "../../../lib/publicSeo";
+import { useSEO } from "@/hooks/useSEO";
+import { useLocation, Switch, Redirect, Route, Router as WouterRouter } from "wouter";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { SettingsProvider } from "@/contexts/SettingsContext";
 import { Toaster } from "sonner";
+import { lazy, Suspense } from "react";
 
 import HomePage from "@/pages/HomePage";
-import BlogPage from "@/pages/BlogPage";
-import BlogPostPage from "@/pages/BlogPostPage";
+const BlogPage = lazy(() => import("@/pages/BlogPage"));
+const BlogPostPage = lazy(() => import("@/pages/BlogPostPage"));
 import CustomPage from "@/pages/CustomPage";
-import AdminBlogPage from "@/pages/admin/AdminBlogPage";
+const AdminBlogPage = lazy(() => import("@/pages/admin/AdminBlogPage"));
 import ListingsPage from "@/pages/ListingsPage";
 import LocationPage from "@/pages/LocationPage";
 import StatePage from "@/pages/StatePage";
 import ProfilePage from "@/pages/ProfilePage";
-import LoginPage from "@/pages/LoginPage";
-import RegisterPage from "@/pages/RegisterPage";
-import DashboardPage from "@/pages/DashboardPage";
-import PostProfilePage from "@/pages/PostProfilePage";
-import AdminDashboardPage from "@/pages/admin/AdminDashboardPage";
-import AdminProfilesPage from "@/pages/admin/AdminProfilesPage";
-import AdminLocationsPage from "@/pages/admin/AdminLocationsPage";
-import AdminSettingsPage from "@/pages/admin/AdminSettingsPage";
-import AdminBoostsPage from "@/pages/admin/AdminBoostsPage";
-import AdminPageContentPage from "@/pages/admin/AdminPageContentPage";
-import AdminUsersPage from "@/pages/admin/AdminUsersPage";
-import BoostPage from "@/pages/BoostPage";
-import UserSettingsPage from "@/pages/UserSettingsPage";
+const LoginPage = lazy(() => import("@/pages/LoginPage"));
+const RegisterPage = lazy(() => import("@/pages/RegisterPage"));
+const DashboardPage = lazy(() => import("@/pages/DashboardPage"));
+const PostProfilePage = lazy(() => import("@/pages/PostProfilePage"));
+const AdminDashboardPage = lazy(() => import("@/pages/admin/AdminDashboardPage"));
+const AdminProfilesPage = lazy(() => import("@/pages/admin/AdminProfilesPage"));
+const AdminLocationsPage = lazy(() => import("@/pages/admin/AdminLocationsPage"));
+const AdminSettingsPage = lazy(() => import("@/pages/admin/AdminSettingsPage"));
+const AdminBoostsPage = lazy(() => import("@/pages/admin/AdminBoostsPage"));
+const AdminPageContentPage = lazy(() => import("@/pages/admin/AdminPageContentPage"));
+const AdminUsersPage = lazy(() => import("@/pages/admin/AdminUsersPage"));
+const BoostPage = lazy(() => import("@/pages/BoostPage"));
+const UserSettingsPage = lazy(() => import("@/pages/UserSettingsPage"));
 import DisclaimerModal from "@/components/DisclaimerModal";
 import NotFound from "@/pages/NotFound";
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: 1 } } });
+
+function PrivateMeta({ path }: { path: string }) {
+  const title = privatePageTitle(path);
+  useSEO({ title, description: title, privatePage: true });
+  return null;
+}
+
+function RouteMeta() {
+  const [path] = useLocation();
+  return /^\/(admin|dashboard|login|register)(\/|$)/.test(path) ? <PrivateMeta path={path} /> : null;
+}
 
 function Router() {
   return (
@@ -71,7 +85,11 @@ export default function App() {
         <AuthProvider>
           <DisclaimerModal />
           <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
-            <Router />
+            {/* Admin, account and blog pages load on demand to keep the public bundle small */}
+            <Suspense fallback={<div className="min-h-screen" aria-busy="true" />}>
+              <RouteMeta />
+              <Router />
+            </Suspense>
           </WouterRouter>
           <Toaster richColors position="top-right" />
         </AuthProvider>

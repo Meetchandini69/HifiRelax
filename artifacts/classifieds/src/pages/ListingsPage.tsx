@@ -1,9 +1,11 @@
+import { localityQuestions } from "../../../../lib/publicSeo";
 import { useEffect, useState } from "react";
 import { useLocation, useParams, Link } from "wouter";
 import { api } from "@/lib/api";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import ProfileCard from "@/components/ProfileCard";
+import ProfileResults from "@/components/ProfileResults";
+import DirectorySidebar from "@/components/DirectorySidebar";
 import PageContentSection from "@/components/PageContentSection";
 import { useSEO } from "@/hooks/useSEO";
 import { Filter, MapPin, ChevronLeft, ChevronRight } from "lucide-react";
@@ -24,7 +26,9 @@ export default function ListingsPage() {
   const [pageContent, setPageContent] = useState<any>(null);
 
 
+  const questions = localityQuestions("Tamil Nadu", pageContent?.faq_json);
   useSEO({
+    questions,
     title: "Browse All Escorts in Tamil Nadu",
     description: "Browse verified independent escort profiles across Tamil Nadu. Filter by city and area.",
     canonicalPath: "/escorts",
@@ -80,7 +84,7 @@ export default function ListingsPage() {
         content_heading={pageContent?.content_heading}
         content_html={pageContent?.content_html}
         content_sections={pageContent?.content_sections}
-        faq_json={pageContent?.faq_json}
+        faq_json={questions}
         locationName="Tamil Nadu"
         showFAQ={false}
         contentPlacement="top"
@@ -88,10 +92,10 @@ export default function ListingsPage() {
       />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-        <div className="flex gap-6">
+        <div className="flex flex-col gap-6 lg:flex-row">
           {/* Sidebar */}
-          <aside className="hidden lg:block w-56 flex-shrink-0">
-            <div className="bg-white border border-gray-200 rounded-xl p-4 sticky top-20">
+          <aside className="order-last space-y-4 lg:w-64 lg:flex-shrink-0">
+            <div className="bg-white border border-gray-200 rounded-xl p-4">
               <div className="flex items-center gap-2 font-semibold text-gray-900 text-sm mb-3">
                 <Filter size={15} className="text-rose-600" />
                 Filter by Area
@@ -112,7 +116,7 @@ export default function ListingsPage() {
                 </button>
               ))}
             </div>
-          </aside>
+          <DirectorySidebar /><PageContentSection content_sections={pageContent?.content_sections} contentPlacement="sidebar" showFAQ={false} className="p-0 sm:px-0 lg:px-0" /></aside>
 
           {/* Grid */}
           <div className="flex-1 min-w-0">
@@ -148,16 +152,14 @@ export default function ListingsPage() {
               </div>
             ) : profiles.length === 0 ? (
               <div className="text-center py-20">
-                <p className="text-gray-400 text-sm">No approved listings found in this area.</p>
-                <Link href="/dashboard/post" className="mt-4 inline-block text-rose-600 font-semibold text-sm hover:underline">
+                <p className="text-gray-500 text-sm">No approved listings found in this area.</p>
+                <Link href="/dashboard/post" className="mt-4 inline-block text-rose-700 font-semibold text-sm hover:underline">
                   Post your profile →
                 </Link>
               </div>
             ) : (
               <>
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
-                  {profiles.map(p => <ProfileCard key={p.id} p={p} />)}
-                </div>
+                <ProfileResults profiles={profiles} />
 
                 {totalPages > 1 && (
                   <div className="flex items-center justify-center gap-2 mt-8">
@@ -181,7 +183,7 @@ export default function ListingsPage() {
         content_heading={pageContent?.content_heading}
         content_html={pageContent?.content_html}
         content_sections={pageContent?.content_sections}
-        faq_json={pageContent?.faq_json}
+        faq_json={questions}
         locationName="Tamil Nadu"
         contentPlacement="bottom"
       />

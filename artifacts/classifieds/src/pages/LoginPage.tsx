@@ -58,7 +58,7 @@ export default function LoginPage() {
                     placeholder="••••••••"
                     className="w-full border border-gray-300 rounded-lg px-3.5 py-2.5 pr-10 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500 focus:border-transparent"
                   />
-                  <button type="button" onClick={() => setShow(!show)} className="absolute right-3 top-2.5 text-gray-400 hover:text-gray-600">
+                  <button type="button" onClick={() => setShow(!show)} aria-label={show ? "Hide password" : "Show password"} aria-pressed={show} className="absolute right-2 top-1.5 p-1 rounded text-gray-500 hover:text-gray-600">
                     {show ? <EyeOff size={17} /> : <Eye size={17} />}
                   </button>
                 </div>
@@ -77,7 +77,7 @@ export default function LoginPage() {
             </div>
           </div>
 
-          <p className="text-center hidden text-xs text-gray-400 mt-6">
+          <p className="text-center hidden text-xs text-gray-500 mt-6">
             Admin login? Use admin@eliteescorts.in / Admin@1234
           </p>
         </div>

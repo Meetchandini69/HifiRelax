@@ -1,3 +1,4 @@
+import { localityQuestions } from "../../../../lib/publicSeo";
 import { statePath } from "@/lib/statePath";
 import { useEffect, useState } from "react";
 import { useParams, Link } from "wouter";
@@ -27,7 +28,12 @@ export default function ProfilePage() {
     }
   }, [profileSlug]);
 
+  const questions = localityQuestions([profile?.area, profile?.city, profile?.state].filter(Boolean).join(", "));
   useSEO({
+    image: profile?.photos?.[0],
+    locality: profile || undefined,
+    questions,
+    ready: !!profile && !loading,
     title: profile?.meta_title || (profile ? `${profile.title} – ${profile.area}, ${profile.city}` : "Escort Profile"),
     description: profile?.meta_description || (profile
       ? `${profile.name}, ${profile.age ? profile.age + " yrs, " : ""}independent escort in ${profile.area}, ${profile.city}, ${profile.state}. Services: ${profile.services?.slice(0, 5).join(", ")}. Contact directly.`
@@ -172,21 +178,10 @@ export default function ProfilePage() {
           </div>
         </div>
 
-        {/* JSON-LD BreadcrumbList */}
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
-          "@context": "https://schema.org",
-          "@type": "BreadcrumbList",
-          "itemListElement": [
-            { "@type": "ListItem", "position": 1, "name": "Home", "item": `${window.location.origin}/` },
-            { "@type": "ListItem", "position": 2, "name": "Escorts", "item": `${window.location.origin}/escorts` },
-            ...(profile.state_slug ? [{ "@type": "ListItem", "position": 3, "name": profile.state, "item": `${window.location.origin}${statePath(profile.state_slug)}` }] : []),
-            ...(profile.city_slug  ? [{ "@type": "ListItem", "position": 4, "name": profile.city,  "item": `${window.location.origin}/escorts/${profile.city_slug}` }] : []),
-            ...(profile.area_slug  ? [{ "@type": "ListItem", "position": 5, "name": profile.area,  "item": `${window.location.origin}/escorts/${profile.area_slug}` }] : []),
-            { "@type": "ListItem", "position": 6, "name": profile.title, "item": `${window.location.origin}/escorts/${profile.area_slug}/${profile.slug}` },
-          ]
-        })}} />
+
       </div>
       <PageContentSection
+        faq_json={questions}
         content_heading={profile.seo_content_heading}
         content_html={profile.seo_content_html}
         content_sections={profile.seo_content_sections}

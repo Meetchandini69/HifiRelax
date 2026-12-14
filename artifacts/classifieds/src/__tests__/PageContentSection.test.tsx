@@ -192,7 +192,7 @@ describe("PageContentSection", () => {
       />
     );
     expect(screen.queryByText("Section title")).toBeNull();
-    expect(screen.getByText("Bottom Section")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Bottom Section" })).toBeInTheDocument();
   });
 
   it("keeps old sections without placement at the bottom", () => {
@@ -206,7 +206,9 @@ describe("PageContentSection", () => {
         contentPlacement="bottom"
       />
     );
-    expect(screen.getByText("Legacy Section")).toBeInTheDocument();
+    const link = screen.getByRole("link", { name: "Legacy Section" });
+    const target = document.querySelector(link.getAttribute("href")!);
+    expect(target).toContainElement(screen.getByRole("heading", { name: "Legacy Section" }));
   });
 
   it("can render FAQs without backend content", () => {

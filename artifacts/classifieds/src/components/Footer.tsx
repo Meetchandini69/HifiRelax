@@ -71,7 +71,7 @@ export default function Footer() {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-8">
           {linkGroups.map((group, groupIndex) => (
             <div key={`${group.heading}-${groupIndex}`}>
-              <h4 className="text-white text-sm font-bold mb-3">{group.heading}</h4>
+              <h2 className="text-white text-sm font-bold mb-3">{group.heading}</h2>
               <ul className="space-y-2">
                 {group.links.map((link, linkIndex) => (
                   <li key={`${link.href}-${linkIndex}`}>
@@ -101,7 +101,7 @@ export default function Footer() {
         {(logoUrl || about || email || copyright) && (
           <div className="border-t border-white/20 mt-7 pt-5 flex flex-col sm:flex-row items-center justify-between gap-3">
             <div className="flex items-center gap-3">
-              {logoUrl && <img src={logoUrl} alt={logoText} className="max-h-8 max-w-36 object-contain" />}
+              {logoUrl && <img src={logoUrl} alt={logoText} width={144} height={32} loading="lazy" className="h-8 w-auto max-w-36 object-contain object-left" />}
               {about && <p className="text-xs leading-relaxed text-white/80">{about}</p>}
               {email && (
                 <a href={`mailto:${email}`} className="flex items-center gap-1.5 text-xs text-white/90 hover:text-white transition-colors">

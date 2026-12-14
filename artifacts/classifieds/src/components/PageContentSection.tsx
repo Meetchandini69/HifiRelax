@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ChevronDown, ChevronUp, BookOpen, HelpCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -34,7 +34,7 @@ function FAQItem({ q, a }: FAQ) {
         <span className="font-semibold text-gray-900 text-sm pr-2">{q}</span>
         {open
           ? <ChevronUp size={16} className="text-rose-500 shrink-0" />
-          : <ChevronDown size={16} className="text-gray-400 shrink-0" />}
+          : <ChevronDown size={16} className="text-gray-500 shrink-0" />}
       </button>
       {open && (
         <div className="px-5 pb-5 text-sm text-gray-600 leading-relaxed border-t border-gray-100 pt-3">
@@ -76,6 +76,11 @@ export default function PageContentSection({
   const shouldShowFAQ = showFAQ && hasFAQ;
   const shouldShowPageHeading = !(contentPlacement === "bottom" && hasTopSections);
 
+  const anchor = (index: number) => `guide-${contentPlacement}-${encodeURIComponent(displaySections[index].id || String(index + 1))}`;
+  useEffect(() => {
+    const hash = window.location.hash.slice(1);
+    if (hash.startsWith("guide-") && shouldShowContent) document.getElementById(hash)?.scrollIntoView();
+  }, [content_sections, shouldShowContent]);
   if (!shouldShowContent && !shouldShowFAQ) return null;
 
   return (
@@ -93,14 +98,23 @@ export default function PageContentSection({
               </h2>
             </div>
           )}
+          {contentPlacement === "bottom" && displaySections.some(section => section.heading?.trim()) && (
+            <nav aria-label="Quick navigation" className="mb-7 rounded-lg border border-rose-100 bg-rose-50/50 p-5">
+              <h2 className="mb-3 text-xs font-bold uppercase tracking-wide text-rose-800">Quick navigation</h2>
+              <ol className="grid list-decimal gap-x-10 gap-y-2 pl-5 text-sm text-rose-800 sm:grid-cols-2">
+                {displaySections.map((section, index) => section.heading?.trim() && <li key={anchor(index)}>
+                  <a href={`#${anchor(index)}`} className="hover:underline">{section.heading}</a></li>)}
+              </ol>
+            </nav>
+          )}
           <div className="space-y-5">
             {displaySections.map((section, index) => {
               const Heading = section.heading_level || "h3";
               const isDuplicatePageHeading = !!section.heading && section.heading.trim() === pageHeading.trim();
               return (
-                <div key={section.id || index}>
+                <div key={section.id || index} id={anchor(index)} className="scroll-mt-24">
                   {!isDuplicatePageHeading && section.heading && (
-                    <Heading className="mb-2 mt-5 text-base font-bold text-gray-800 first:mt-0">
+                    <Heading className="mb-3 mt-5 border-l-4 border-rose-700 pl-3 text-xl font-bold text-rose-800 first:mt-0">
                       {section.heading}
                     </Heading>
                   )}

@@ -58,10 +58,10 @@ const TYPE_ICONS: Record<string, any> = {
 };
 
 const TYPE_LABELS: Record<string, string> = {
-  listings: "Listings",
+  listings: "Country directory",
   state: "State",
-  city: "City",
-  area: "Area",
+  city: "District / city",
+  area: "Local area",
   custom: "Custom Page",
 };
 
@@ -146,8 +146,17 @@ function ContentSectionsEditor({
         <div key={section.id} className="rounded-xl border border-gray-200 bg-gray-50 p-4">
           <div className="mb-3 flex items-center justify-between">
             <span className="text-xs font-semibold uppercase tracking-wider text-gray-500">
-              Content Section #{index + 1}
+              Section {index + 1} {section.heading && `/ ${section.heading}`}
             </span>
+            <div className="ml-auto flex gap-2">
+              {[-1, 1].map(offset => <button type="button" key={offset} disabled={!sections[index + offset]}
+                aria-label={`Move section ${index + 1} ${offset < 0 ? "up" : "down"}`}
+                className="px-2 text-sm disabled:opacity-30" onClick={() => {
+                  const next = [...sections];
+                  [next[index], next[index + offset]] = [next[index + offset], next[index]];
+                  onChange(next);
+                }}>{offset < 0 ? "Up" : "Down"}</button>)}
+            </div>
             <button
               type="button"
               onClick={() => remove(index)}
@@ -161,7 +170,7 @@ function ContentSectionsEditor({
             <input
               value={section.heading}
               onChange={event => update(index, { heading: event.target.value })}
-              placeholder="Section title (optional)"
+              aria-label={`Section ${index + 1} heading`} placeholder="Heading shown in quick navigation"
               className="w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500"
             />
             <select
@@ -182,7 +191,7 @@ function ContentSectionsEditor({
             >
               <option value="bottom">Bottom</option>
               <option value="top">Top</option>
-              {allowSidebar && <option value="sidebar">District sidebar</option>}
+              {allowSidebar && <option value="sidebar">Right sidebar</option>}
             </select>
           </div>
           <div className="mb-2 flex gap-2" role="group" aria-label={`Editor mode for content section ${index + 1}`}>
@@ -367,14 +376,14 @@ function PageEditor({
           {/* Content sections */}
           <div>
             <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-gray-500">
-              Content Sections ({form.content_sections.length})
+              Guide sections and quick navigation ({form.content_sections.length})
             </label>
             <ContentSectionsEditor
-              allowSidebar={form.page_type === "state"}
+              allowSidebar={form.page_type !== "custom"}
               sections={form.content_sections}
               onChange={content_sections => set("content_sections", content_sections)}
             />
-            <p className="mt-1 text-xs text-gray-400">Use Top for a short local introduction and Bottom for detailed content. {form.page_type === "state" && "Choose District sidebar to add district names and links as a list."}</p>
+            <p className="mt-1 text-xs text-gray-400">For directory pages, choose Bottom and enter a heading and body for each quick navigation point. Points appear in section order. Choose Right sidebar for a separate sidebar block.</p>
           </div>
 
           {/* FAQs */}

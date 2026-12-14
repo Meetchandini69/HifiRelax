@@ -1,3 +1,5 @@
+import { privatePageTitle, pageGraph, localityQuestions, type Locality } from "../../../../lib/publicSeo.js";
+import { FAQ_DATA } from "../../../../lib/homeQuestions.js";
 /**
  * seoRenderer.ts
  *
@@ -27,6 +29,9 @@ interface MetaTags {
   robots: string;
   siteName: string;
   schema: string;
+  locality?: Locality;
+  faqKey?: string;
+  label?: string;
   statusCode?: number;
 }
 
@@ -193,7 +198,7 @@ function injectMetaTags(html: string, m: MetaTags): string {
   if (img) {
     out = out.replace(/<meta\s+name="twitter:image"[^>]*>/i,     `<meta name="twitter:image" content="${img}" />`);
   }
-  if (schema) out = out.replace(/<\/head>/i, `${schema}</head>`);
+  if (schema) out = out.replace(/<\/head>/i, () => `${schema}</head>`);
 
   return out;
 }
@@ -244,13 +249,15 @@ async function resolveMetaForPath(
 ): Promise<MetaTags> {
   const siteName = settings["site_name"] || "EliteEscorts";
   const siteUrl  = normalizeSiteUrl(settings["site_url"] || "") || fallbackSiteUrl;
-  const ogImage  = settings["og_image_url"] || "";
+  let ogImage  = settings["og_image_url"] || "";
 
   const isPrivate = PRIVATE_PREFIXES.some(
     (pfx) => path === pfx || path.startsWith(pfx + "/"),
   );
   const robots    = isPrivate ? "noindex, nofollow" : "index, follow";
-  const canonical = `${siteUrl}${path}`;
+  let canonical = `${siteUrl}${path}`;
+  let locality: Locality | undefined;
+  let label: string | undefined;
 
   // Admin-configurable SEO key overrides stored in ec_settings
   const ovTitle = (key: string) => settings[`seo_${key}_title`] || "";
@@ -273,7 +280,8 @@ async function resolveMetaForPath(
       title,
       description,
       canonical: canonicalOverride || canonical,
-      ogImage,
+      locality, label, faqKey: seoKey,
+      ogImage: (seoKey && settings[`seo_${seoKey}_og_image`]) || ogImage || siteUrl + "/opengraph.jpg",
       robots: isPrivate ? "noindex, nofollow" : (seoKey && settings[`seo_${seoKey}_robots`]) || robots,
       siteName,
       schema: seoKey ? settings[`seo_${seoKey}_schema`] || "" : "",
@@ -363,8 +371,8 @@ async function resolveMetaForPath(
     const profileSlug = profileMatch[2];
     try {
       const r = await pool.query(
-        `SELECT p.title, p.name, p.age, p.services, p.meta_title, p.meta_description,
-                l.area, l.city, l.state
+        `SELECT p.title, p.name, p.age, p.services, p.photos, p.meta_title, p.meta_description,
+                l.area, l.area_slug, l.city, l.city_slug, l.state, l.state_slug
          FROM ec_profiles p
          JOIN ec_locations l ON p.location_id = l.id
          WHERE p.slug = $1 AND p.status = 'approved'
@@ -373,6 +381,10 @@ async function resolveMetaForPath(
       );
       if (r.rows.length > 0) {
         const p    = r.rows[0];
+        locality = p;
+        if (Array.isArray(p.photos) && p.photos[0]) ogImage = p.photos[0];
+        label = p.title;
+        if (p.area_slug) canonical = `${siteUrl}/escorts/${p.area_slug}/${profileSlug}`;
         const svcs: string[] = Array.isArray(p.services)
           ? p.services
           : JSON.parse(p.services || "[]");
@@ -394,12 +406,14 @@ async function resolveMetaForPath(
     const slug = locMatch[1];
     try {
       const cityR = await pool.query(
-        `SELECT DISTINCT city, city_slug, state
+        `SELECT DISTINCT city, city_slug, state, state_slug
          FROM ec_locations WHERE city_slug = $1 LIMIT 1`,
         [slug],
       );
       if (cityR.rows.length > 0) {
         const c   = cityR.rows[0];
+        locality = c;
+        label = c.city;
         const key = `city_${slug}`;
         return meta(
           `${mk(`Escorts in ${c.city}, ${c.state}`, key)} | ${siteName}`,
@@ -414,6 +428,7 @@ async function resolveMetaForPath(
  const areaR = await pool.query(
 `
 SELECT
+    l.area_slug, l.city_slug, l.state_slug,
     l.area,
     l.city,
     l.state,
@@ -432,6 +447,8 @@ LIMIT 1
 if (areaR.rows.length > 0) {
 
     const a = areaR.rows[0];
+    locality = a;
+    label = a.area;
 
     const titleTemplate =
       settings["seo_area_title_template"] ||
@@ -486,6 +503,8 @@ if (areaR.rows.length > 0) {
       );
       if (sr.rows.length > 0) {
         const stateName = sr.rows[0].state as string;
+        locality = {state: stateName, state_slug: stateSlug};
+        label = stateName;
         const key       = `state_${stateSlug}`;
         const citiesR   = await pool.query(
           `SELECT DISTINCT city FROM ec_locations WHERE state_slug = $1 ORDER BY city`,
@@ -532,6 +551,10 @@ if (areaR.rows.length > 0) {
     return { ...meta(`Page not found | ${siteName}`, "This page is not available."), robots: "noindex, nofollow", statusCode: 404 };
   }
 
+  if (isPrivate) {
+    const title = privatePageTitle(path);
+    return meta(`${title} | ${siteName}`, title);
+  }
   return meta(
     siteName,
     "Browse 100% verified independent escort profiles across Tamil Nadu. Chennai, Coimbatore and all major cities. Safe, discreet and trusted.",
@@ -555,8 +578,21 @@ export async function renderWithMeta(reqPath: string): Promise<{ html: string; s
   const fallbackSiteUrl = getIndexSiteUrl(html);
   const meta     = await resolveMetaForPath(path, settings, fallbackSiteUrl);
 
+  if (!meta.statusCode && !meta.robots.includes("noindex") && !meta.schema && meta.canonical.startsWith("http")) {
+    const place = [meta.locality?.area, meta.locality?.city, meta.locality?.state].filter(Boolean).join(", ");
+    let configured;
+    if ((place || path === "/escorts") && meta.faqKey) {
+      try {
+        const content = await pool.query("SELECT faq_json FROM ec_page_content WHERE page_key=$1 LIMIT 1", [path === "/escorts" ? "listings_all" : meta.faqKey]);
+        configured = content.rows[0]?.faq_json;
+      } catch (error) { logger.warn({ error }, "Could not load locality FAQ"); }
+    }
+    const questions = path === "/" ? FAQ_DATA : localityQuestions(path === "/escorts" ? "Tamil Nadu" : place, configured);
+    meta.schema = JSON.stringify(pageGraph(path, meta.canonical, meta.title, meta.description, meta.locality, questions, meta.label));
+  }
+  const template = path.startsWith("/blog/") ? html.replace(/<meta\s+property="og:type"[^>]*>/i, '<meta property="og:type" content="article" />') : html;
   return {
-    html: injectMetaTags(html, meta),
+    html: injectMetaTags(template, meta),
     statusCode: meta.statusCode || 200,
     robots: meta.robots,
   };
