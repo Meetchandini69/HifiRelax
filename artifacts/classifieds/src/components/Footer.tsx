@@ -1,7 +1,7 @@
 import { Link } from "wouter";
 import { Mail } from "lucide-react";
 import { useSettings } from "@/contexts/SettingsContext";
-import DisclaimerBanner from "@/components/DisclaimerBanner";
+import { footerGroups, footerNotice } from "../../../../lib/footerContent";
 
 interface FooterLink {
   label: string;
@@ -12,11 +12,6 @@ interface FooterLinkGroup {
   heading: string;
   links: FooterLink[];
 }
-
-const DEFAULT_LINK_GROUPS: FooterLinkGroup[] = [
-  { heading: "HELP / INFO", links: [] },
-  { heading: "USEFUL LINKS", links: [] },
-];
 
 function isSafeHref(href: string) {
   return href.startsWith("/") && !href.startsWith("//") ||
@@ -34,7 +29,7 @@ export default function Footer() {
   const badgeAlt   = settings.footer_badge_alt || "Footer badge";
   const footerColor = /^#[0-9a-f]{6}$/i.test(settings.footer_bg_color || "") ? settings.footer_bg_color : "#80165d";
 
-  let linkGroups: FooterLinkGroup[] = DEFAULT_LINK_GROUPS;
+  let linkGroups: FooterLinkGroup[] = footerGroups;
   let hasConfiguredGroups = false;
   try {
     const configured = JSON.parse(settings.footer_link_groups || "null");
@@ -66,9 +61,20 @@ export default function Footer() {
 
   return (
     <footer className="text-gray-100 mt-16" style={{ backgroundColor: footerColor }}>
-      <DisclaimerBanner />
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-8">
+      <div className="border-t-4 border-black/10 bg-gradient-to-br from-transparent to-black/35">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        <div className="grid grid-cols-1 gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="space-y-4">
+            <Link href="/" aria-label={logoText}><img src={logoUrl} alt={logoText} width={160} height={48} loading="lazy" className="h-12 w-auto max-w-44 object-contain object-left" /></Link>
+            {about && <p className="max-w-xs text-sm leading-relaxed text-white/90">{about}</p>}
+            {email && <a className="inline-flex items-center gap-2 break-all text-sm hover:underline" href={`mailto:${email}`}><Mail size={15} />{email}</a>}
+            <div className="flex flex-wrap gap-2">
+              {["Facebook", "Instagram", "X", "YouTube", "Pinterest"].map(network => {
+                const url = settings[`footer_social_${network.toLowerCase()}`];
+                return /^https?:\/\//i.test(url || "") && <a key={network} href={url} className="rounded-full border border-white/40 px-3 py-1 text-xs hover:bg-white/10">{network}</a>;
+              })}
+            </div>
+          </div>
           {linkGroups.map((group, groupIndex) => (
             <div key={`${group.heading}-${groupIndex}`}>
               <h2 className="text-white text-sm font-bold mb-3">{group.heading}</h2>
@@ -98,23 +104,11 @@ export default function Footer() {
           ))}
         </div>
 
-        {(logoUrl || about || email || copyright) && (
-          <div className="border-t border-white/20 mt-7 pt-5 flex flex-col sm:flex-row items-center justify-between gap-3">
-            <div className="flex items-center gap-3">
-              {logoUrl && <img src={logoUrl} alt={logoText} width={144} height={32} loading="lazy" className="h-8 w-auto max-w-36 object-contain object-left" />}
-              {about && <p className="text-xs leading-relaxed text-white/80">{about}</p>}
-              {email && (
-                <a href={`mailto:${email}`} className="flex items-center gap-1.5 text-xs text-white/90 hover:text-white transition-colors">
-                  <Mail size={12} /> {email}
-                </a>
-              )}
-            </div>
-            <p className="text-xs text-white/80">{copyright}</p>
-          </div>
-        )}
-
+        {(settings.footer_notice ?? footerNotice) && <p className="mt-8 border-t border-white/20 pt-5 text-sm leading-relaxed text-white/85">{settings.footer_notice ?? footerNotice}</p>}
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-white/20 pt-5">
+          <p className="text-xs text-white/85">{copyright}</p>
         {/* Compliance badges: adult-content label and copyright/takedown policy */}
-        <div className="mt-4 flex items-center justify-center sm:justify-end gap-3">
+        <div className="flex items-center gap-3">
           <a href="https://www.rtalabel.org/?content=parents" target="_blank" rel="noopener noreferrer" aria-label="RTA - Restricted To Adults">
             <img src="/rta-badge.svg" alt="RTA - Restricted To Adults" width={88} height={31} loading="lazy" />
           </a>
@@ -122,6 +116,8 @@ export default function Footer() {
             <img src="/dmca-badge.svg" alt="DMCA Policy" width={88} height={31} loading="lazy" />
           </Link>
         </div>
+      </div>
+      </div>
       </div>
     </footer>
   );

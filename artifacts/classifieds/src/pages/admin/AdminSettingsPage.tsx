@@ -1,3 +1,4 @@
+import { footerGroups as starterFooterGroups, footerNotice } from "../../../../../lib/footerContent";
 import { useEffect, useState } from "react";
 import { useLocation } from "wouter";
 import { useAuth } from "@/contexts/AuthContext";
@@ -223,6 +224,8 @@ export default function AdminSettingsPage() {
         header_logo_text:    data.header_logo_text    ?? settings.header_logo_text,
         header_phone:        data.header_phone        ?? settings.header_phone,
         header_announcement: data.header_announcement ?? settings.header_announcement,
+        footer_notice: data.footer_notice ?? footerNotice,
+        ...Object.fromEntries(["facebook", "instagram", "x", "youtube", "pinterest"].map(network => [`footer_social_${network}`, data[`footer_social_${network}`] ?? ""])),
         footer_about:        data.footer_about        ?? settings.footer_about,
         footer_copyright:    data.footer_copyright    ?? settings.footer_copyright,
         footer_links:        data.footer_links        ?? settings.footer_links,
@@ -756,6 +759,13 @@ export default function AdminSettingsPage() {
 
                 <div className="space-y-4">
                   <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider">Footer</p>
+                  <Field label="Footer notice"><Textarea value={layout.footer_notice ?? ""} onChange={(v: string) => setLayout(l => ({ ...l, footer_notice: v }))} rows={3} /></Field>
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    {["Facebook", "Instagram", "X", "YouTube", "Pinterest"].map(network => {
+                      const key = `footer_social_${network.toLowerCase()}`;
+                      return <Field key={key} label={`${network} profile URL`}><Input value={layout[key] ?? ""} onChange={(v: string) => setLayout(l => ({ ...l, [key]: v }))} placeholder="https://?" /></Field>;
+                    })}
+                  </div>
                   <Field label="About Text">
                     <Textarea value={layout.footer_about ?? ""} onChange={(v:string) => setLayout(l => ({...l, footer_about: v}))} placeholder="Brief description of your site" rows={3} />
                   </Field>
@@ -784,6 +794,7 @@ export default function AdminSettingsPage() {
                         <p className="text-sm font-medium text-gray-700">Footer Link Groups</p>
                         <p className="text-xs text-gray-400">Manage column headings and links. Create pages in Page SEO Content, then add them to a group here.</p>
                       </div>
+                      <button type="button" className="text-sm font-semibold text-rose-700" onClick={() => updateFooterGroups([...footerGroups.filter(group => group.links.length), ...starterFooterGroups.filter(starter => !footerGroups.some(group => group.links.length && group.heading === starter.heading))])}>Add starter columns</button>
                       <button type="button" onClick={() => updateFooterGroups([...footerGroups, { heading: "NEW LINKS", links: [] }])}
                         className="shrink-0 rounded-lg border border-rose-200 px-3 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50">
                         Add Group

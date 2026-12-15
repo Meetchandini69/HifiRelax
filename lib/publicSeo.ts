@@ -1,4 +1,5 @@
 export interface Locality {
+  name?: string;
   state?: string;
   state_slug?: string;
   city?: string;
@@ -18,7 +19,8 @@ export function localityQuestions(place?: string, configured?: Question[]) {
 export function pageGraph(path: string, canonical: string, title: string, description: string,
                           locality: Locality = {}, questions: Question[] = [], label?: string) {
   const url = new URL(canonical);
-  const profile = /^\/escorts\/[^/]+\/[^/]+$/.test(path);
+  const profile = /^\/escorts\/[^/]+\/[^/]+\/?$/.test(path);
+  const personName = profile ? locality.name?.trim() : undefined;
   const article = path.startsWith("/blog/");
   const collection = path === "/" || path === "/blog" || path === "/escorts" || !!locality.state;
   const crumbs = [{ name: "Home", item: url.origin + "/" }];
@@ -32,7 +34,8 @@ export function pageGraph(path: string, canonical: string, title: string, descri
   if (locality.area && locality.area_slug) add(locality.area, url.origin + "/escorts/" + locality.area_slug);
   add(label || title, canonical);
   return { "@context": "https://schema.org", "@graph": [
-    { "@type": profile ? "ProfilePage" : collection ? "CollectionPage" : "WebPage",
+    { "@type": personName ? "ProfilePage" : !profile && collection ? "CollectionPage" : "WebPage",
+      ...(personName && { mainEntity: { "@type": "Person", "@id": canonical + "#person", name: personName } }),
       "@id": canonical + "#page", url: canonical, name: title, description,
       breadcrumb: { "@id": canonical + "#breadcrumb" } },
     { "@type": "BreadcrumbList", "@id": canonical + "#breadcrumb",

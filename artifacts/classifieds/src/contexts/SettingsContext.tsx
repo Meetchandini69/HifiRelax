@@ -1,3 +1,4 @@
+import { footerAbout, footerNotice } from "../../../../lib/footerContent";
 import { createContext, useContext, useEffect, useState, ReactNode } from "react";
 import { api } from "@/lib/api";
 
@@ -31,7 +32,8 @@ const defaults: SiteSettings = {
   header_logo_text: "EliteEscorts",
   header_phone: "",
   header_announcement: "",
-  footer_about: "EliteEscorts is India's trusted platform for independent escort listings.",
+  footer_about: footerAbout,
+  footer_notice: footerNotice,
   footer_copyright: "© 2025 EliteEscorts. All rights reserved.",
   footer_links: "[]",
   footer_link_groups: "",

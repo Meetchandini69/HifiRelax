@@ -1,3 +1,4 @@
+import AreaBottomContent from "@/components/AreaBottomContent";
 import LocationIntroduction from "@/components/LocationIntroduction";
 import { localityQuestions } from "../../../../lib/publicSeo";
 import { statePath } from "@/lib/statePath";
@@ -427,7 +428,7 @@ if (isState && slug) return <Redirect to={statePath(slug)} replace />;
       {/* JSON-LD */}
 
     </div>
-    <PageContentSection
+    <AreaBottomContent place={cityData}
       headingInHeader
       content_heading={pageContent?.content_heading}
       content_html={pageContent?.content_html}

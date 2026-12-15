@@ -118,6 +118,11 @@ describe("server-rendered SEO metadata", () => {
     const result = await renderWithMeta("/escorts/t-nagar/listing-slug");
     expect(result?.html).toContain("<title>Listing search title</title>");
     expect(result?.html).toContain('content="Listing search description."');
+    const graph = JSON.parse(result!.html.match(/data-seo-schema="1">([^<]+)</)![1])["@graph"];
+    expect(graph[0]).toMatchObject({
+      "@type": "ProfilePage",
+      mainEntity: { "@type": "Person", "@id": "https://example.com/escorts/t-nagar/listing-slug#person", name: "Priya" },
+    });
   });
 
   it("marks private pages noindex in both metadata and response directives", async () => {
