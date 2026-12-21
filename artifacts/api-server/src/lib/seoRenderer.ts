@@ -1,3 +1,4 @@
+import { getPageContent } from "./localityPageContent.js";
 import { privatePageTitle, pageGraph, localityQuestions, type Locality } from "../../../../lib/publicSeo.js";
 import { FAQ_DATA } from "../../../../lib/homeQuestions.js";
 /**
@@ -583,8 +584,12 @@ export async function renderWithMeta(reqPath: string): Promise<{ html: string; s
     let configured;
     if ((place || path === "/escorts") && meta.faqKey) {
       try {
-        const content = await pool.query("SELECT faq_json FROM ec_page_content WHERE page_key=$1 LIMIT 1", [path === "/escorts" ? "listings_all" : meta.faqKey]);
-        configured = content.rows[0]?.faq_json;
+        const content = await getPageContent(path === "/escorts" ? "listings_all" : meta.faqKey);
+        configured = content?.faq_json;
+        if (meta.locality?.area) {
+          if (content?.meta_title) meta.title = content.meta_title;
+          if (content?.meta_description) meta.description = content.meta_description;
+        }
       } catch (error) { logger.warn({ error }, "Could not load locality FAQ"); }
     }
     const questions = path === "/" ? FAQ_DATA : localityQuestions(path === "/escorts" ? "Tamil Nadu" : place, configured);

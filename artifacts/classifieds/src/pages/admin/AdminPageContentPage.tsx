@@ -385,7 +385,7 @@ function PageEditor({
               {form.page_type !== "state" && <code>{", {{city}}"}</code>}
               {form.page_type === "area" && <code>{", {{area}}, {{verifiedCount}}, {{services}}, {{minPrice}}, {{maxPrice}}"}</code>}.
             </p>}
-            {form.page_key === "area_gandhipuram" && <p className="mb-3 text-sm text-gray-600">Bottom sections here also supply the guide for other Coimbatore areas without their own Bottom content. Gandhipuram in the text and links to its area page adapt to each locality. Use shared descriptions that apply across Coimbatore.</p>}
+            {form.page_key === "area_gandhipuram" && <p className="mb-3 text-sm text-gray-600">Coimbatore locality pages inherit this content until you save their own version. The locality name and links to this area page update automatically.</p>}
             <ContentSectionsEditor
               allowSidebar={form.page_type !== "custom"}
               sections={form.content_sections}

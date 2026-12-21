@@ -1,41 +1,10 @@
 import { Router } from "express";
 import { pool } from "@workspace/db";
 import { requireAuth, requireAdmin } from "./middleware.js";
+import { getPageContent, sanitizePageContent, pageHtmlOptions } from "../../lib/localityPageContent.js";
 import sanitizeHtml from "sanitize-html";
 
 export const pageContentRouter = Router();
-const pageHtmlOptions: sanitizeHtml.IOptions = {
-  allowedTags: [
-    ...sanitizeHtml.defaults.allowedTags,
-    "article", "section", "main", "header", "footer", "nav", "figure", "figcaption",
-    "table", "thead", "tbody", "tr", "th", "td",
-  ],
-  allowedAttributes: {
-    "*": ["class"],
-    a: ["href", "name", "target", "title", "rel", "class"],
-    img: ["src", "alt", "title", "width", "height", "loading"],
-    td: ["colspan", "rowspan"],
-    th: ["colspan", "rowspan", "scope"],
-  },
-  allowedSchemes: ["http", "https", "mailto", "tel"],
-  transformTags: {
-    a: sanitizeHtml.simpleTransform("a", { rel: "noopener noreferrer" }),
-  },
-};
-
-function sanitizePageContent(record: Record<string, any>) {
-  const clean = (html: unknown) => sanitizeHtml(typeof html === "string" ? html : "", pageHtmlOptions);
-  return {
-    ...record,
-    content_html: clean(record.content_html),
-    content_sections: Array.isArray(record.content_sections)
-      ? record.content_sections.map((section: Record<string, unknown>) => ({
-        ...section,
-        content_html: clean(section.content_html),
-      }))
-      : [],
-  };
-}
 
 // ── Public: get content for a single page key ────────────────────────────────
 pageContentRouter.get("/", async (req, res) => {
@@ -44,11 +13,7 @@ pageContentRouter.get("/", async (req, res) => {
     res.json(null);
     return;
   }
-  const r = await pool.query(
-    `SELECT * FROM ec_page_content WHERE page_key=$1`,
-    [page_key]
-  );
-  res.json(r.rows[0] ? sanitizePageContent(r.rows[0]) : null);
+  res.json(await getPageContent(page_key));
 });
 
 // ── Admin: list all page-content records ────────────────────────────────────

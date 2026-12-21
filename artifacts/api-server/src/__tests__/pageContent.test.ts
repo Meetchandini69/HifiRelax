@@ -33,6 +33,23 @@ describe("GET /api/classifieds/page-content (public)", () => {
     expect(res.body).toBeNull();
   });
 
+  it("returns editable locality copy with localized keywords and internal destinations", async () => {
+    mockQuery.mockResolvedValueOnce({ rows: [{
+      template_area: "RS Puram", template_slug: "rs-puram", id: 9,
+      meta_title: "Gandhipuram guide", faq_json: [{ q: "Where in Gandhipuram?", a: "Gandhipuram" }],
+      content_sections: [{ placement: "sidebar", heading: "Gandhipuram guide",
+        content_html: '<a href="/escorts/coimbatore/gandhipuram?view=list#guide">Gandhipuram</a><a href="https://example.org/escorts/gandhipuram">External</a>' }],
+    }] } as any);
+    const { body } = await request(app).get("/api/classifieds/page-content?page_key=area_rs-puram").expect(200);
+    expect(body.page_key).toBe("area_rs-puram");
+    expect(body.id).toBeUndefined();
+    expect(body.meta_title).toBe("RS Puram guide");
+    expect(body.faq_json[0].a).toBe("RS Puram");
+    expect(body.content_sections[0].heading).toBe("RS Puram guide");
+    expect(body.content_sections[0].content_html).toContain('href="/escorts/rs-puram?view=list#guide"');
+    expect(body.content_sections[0].content_html).toContain('href="https://example.org/escorts/gandhipuram"');
+  });
+
   it("returns content for a known page_key", async () => {
     const mockContent = {
       id: 1, page_key: "area_peelamedu", page_type: "area",

@@ -1,4 +1,3 @@
-import AreaBottomContent from "@/components/AreaBottomContent";
 import LocationIntroduction from "@/components/LocationIntroduction";
 import { localityQuestions } from "../../../../lib/publicSeo";
 import { statePath } from "@/lib/statePath";
@@ -131,7 +130,7 @@ const questions = localityQuestions([cityData?.area, cityData?.city, cityData?.s
       ? `Escorts in ${cityData.state}`
       : isCity
         ? `Escorts in ${cityData.city}, ${cityData.state}`
-        : cityData.meta_title
+        : pageContent?.meta_title || cityData.meta_title
     : "Escorts",
 
   description: cityData
@@ -139,7 +138,7 @@ const questions = localityQuestions([cityData?.area, cityData?.city, cityData?.s
       ? `Browse escort listings across all cities in ${cityData.state}.`
       : isCity
         ? `Browse verified escort listings in ${cityData.city}, ${cityData.state}. Find escorts in ${cityData.areas?.map((a:any)=>a.area).join(", ")}.`
-        : cityData.meta_description
+        : pageContent?.meta_description || cityData.meta_description
     : "",
 
   canonicalPath: cityData ? (isState ? `/${slug}` : `/escorts/${slug}`) : undefined,
@@ -428,7 +427,7 @@ if (isState && slug) return <Redirect to={statePath(slug)} replace />;
       {/* JSON-LD */}
 
     </div>
-    <AreaBottomContent place={cityData}
+    <PageContentSection
       headingInHeader
       content_heading={pageContent?.content_heading}
       content_html={pageContent?.content_html}
