@@ -149,7 +149,9 @@ const editId = params.get("edit")
     if (photos.length === 0) { toast.error("At least one photo is required"); return; }
     setSubmitting(true);
     try {
-      const body = { ...form, age: form.age ? parseInt(form.age) : null, location_id: parseInt(form.location_id), services: selectedServices, photos };
+      const body = { ...form, age: form.age ? parseInt(form.age) : null, location_id: parseInt(form.location_id), services: selectedServices, photos: await Promise.all(photos.map(async photo =>
+        photo.startsWith("data:image/") ? api.uploadImage(await (await fetch(photo)).blob()) : photo
+      )) };
       if (editId) {
         await api.updateProfile(editId, body);
         toast.success("Listing updated. Pending admin review.");

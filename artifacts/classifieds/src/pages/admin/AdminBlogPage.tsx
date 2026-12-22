@@ -103,6 +103,20 @@ export default function AdminBlogPage() {
     }
   };
 
+  const uploadArticleImage = async (file: File, inline: boolean) => {
+    setBusy(true);
+    try {
+      const url = await api.uploadImage(file);
+      setForm(current => current && (inline
+        ? { ...current, content: current.content + '\n<img src="' + url + '" alt="" />' }
+        : { ...current, cover_image_url: url }));
+    } catch (err) {
+      toast.error((err as Error).message || "Image upload failed");
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const start = (post?: BlogPost) => {
     if (form && !window.confirm("Discard the open editor and continue?")) return;
     setEditId(post?.id ?? null);
@@ -209,8 +223,20 @@ export default function AdminBlogPage() {
               <textarea maxLength={500} rows={3} value={form.meta_description || ""} onChange={event => setForm({ ...form, meta_description: event.target.value })} className={inputClass} placeholder={form.excerpt || "Short description for search results"} />
             </label>
           </section>
-          <label className="block text-sm font-medium">Cover image URL (optional)
-            <input type="url" maxLength={2000} placeholder="https://example.com/image.jpg" value={form.cover_image_url} onChange={event => setForm({ ...form, cover_image_url: event.target.value })} className={inputClass} />
+          <label className="block text-sm font-medium">Upload cover image
+            <input type="file" accept="image/jpeg,image/png,image/webp" onChange={event => {
+              const file = event.target.files?.[0];
+              event.target.value = "";
+              if (file) void uploadArticleImage(file, false);
+            }} className={inputClass} />
+          </label>
+          {form.cover_image_url && <div><img src={form.cover_image_url} alt="Current cover" className="max-h-32 rounded" /><button type="button" onClick={() => setForm({ ...form, cover_image_url: "" })}>Remove cover</button></div>}
+          <label className="block text-sm font-medium">Insert article image
+            <input type="file" accept="image/jpeg,image/png,image/webp" onChange={event => {
+              const file = event.target.files?.[0];
+              event.target.value = "";
+              if (file) void uploadArticleImage(file, true);
+            }} className={inputClass} />
           </label>
           <div className="block text-sm font-medium">
             <label>Article content</label>

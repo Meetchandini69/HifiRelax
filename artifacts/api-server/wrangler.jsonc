@@ -39,6 +39,8 @@
     "pino-http": "./src/shims/pino-http.ts"
   },
 
+  "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "hifirelax-media" }],
+
   "vars": {
     "NODE_ENV": "production"
   },

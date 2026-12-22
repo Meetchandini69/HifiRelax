@@ -12,7 +12,10 @@ import { runWithPool } from "@workspace/db";
 import app from "./app";
 import { setIndexHtmlLoader } from "./lib/seoRenderer";
 
+import { mediaBucket, type MediaBucket } from "./lib/mediaBucket";
+
 interface Env {
+  MEDIA: MediaBucket;
   ASSETS: { fetch(input: Request | URL | string): Promise<Response> };
   /** Optional Hyperdrive binding (free plan): pooled, low-latency Postgres. */
   HYPERDRIVE?: { connectionString: string };
@@ -43,6 +46,15 @@ export default {
       return Response.redirect(url.toString(), 301);
     }
 
+    const media = /^\/api\/media\/([0-9a-f-]{36}\.webp)$/.exec(url.pathname);
+    if (media && (request.method === "GET" || request.method === "HEAD")) {
+      const object = await env.MEDIA.get(media[1]);
+      if (!object) return new Response(null, { status: 404 });
+      return new Response(request.method === "HEAD" ? null : object.body, {
+        headers: { "Content-Type": "image/webp", "Cache-Control": "public, max-age=31536000, immutable", "X-Content-Type-Options": "nosniff" },
+      });
+    }
+
     setIndexHtmlLoader(async () => {
       const res = await env.ASSETS.fetch(new URL("/", request.url));
       return res.ok ? res.text() : null;
@@ -56,7 +68,7 @@ export default {
     // Workers cannot reuse sockets across requests: one small pool per request.
     const pool = new pg.Pool({ connectionString, max: 3 });
     try {
-      const response = await runWithPool(pool, () => handleAsNodeRequest(PORT, request));
+      const response = await mediaBucket.run(env.MEDIA, () => runWithPool(pool, () => handleAsNodeRequest(PORT, request)));
       // robots.txt / sitemaps: when the DB has no override, Express falls
       // through to 404; serve the static file from the build instead.
       if (response.status === 404 && STATIC_FALLBACK.has(new URL(request.url).pathname)) {

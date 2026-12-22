@@ -1,3 +1,7 @@
+import { raw } from "express";
+import { randomUUID } from "node:crypto";
+import { requireAuth } from "./classifieds/middleware.js";
+import { mediaBucket } from "../lib/mediaBucket.js";
 import { Router, type IRouter } from "express";
 import healthRouter from "./health";
 import { authRouter } from "./classifieds/auth.js";
@@ -9,6 +13,20 @@ import { pageContentRouter } from "./classifieds/pageContent.js";
 import { blogRouter } from "./classifieds/blog.js";
 
 const router: IRouter = Router();
+
+router.post("/media", requireAuth, raw({ type: "image/webp", limit: "5mb" }), async (req, res) => {
+  const bytes = req.body;
+  if (!Buffer.isBuffer(bytes) || bytes.length < 20 || bytes.toString("ascii", 0, 4) !== "RIFF" ||
+      bytes.readUInt32LE(4) !== bytes.length - 8 || bytes.toString("ascii", 8, 12) !== "WEBP" ||
+      !["VP8 ", "VP8L", "VP8X"].includes(bytes.toString("ascii", 12, 16))) {
+    return res.status(400).json({ error: "A WebP image is required" });
+  }
+  const bucket = mediaBucket.getStore();
+  if (!bucket) return res.status(503).json({ error: "Image uploads require the Cloudflare Worker with the MEDIA bucket bound" });
+  const key = randomUUID() + ".webp";
+  await bucket.put(key, bytes, { httpMetadata: { contentType: "image/webp" } });
+  return res.status(201).json({ path: "/api/media/" + key });
+});
 
 router.use(healthRouter);
 router.use("/classifieds/auth", authRouter);
