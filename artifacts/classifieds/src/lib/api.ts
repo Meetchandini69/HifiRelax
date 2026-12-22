@@ -26,7 +26,7 @@ async function request(url: string, options: RequestInit = {}) {
 }
 
 export const api = {
-  async uploadImage(file: Blob): Promise<string> {
+  async uploadImage(file: Blob, filename = file instanceof File ? file.name : "image"): Promise<string> {
     if (file.size > 10 * 1024 * 1024) throw new Error("Choose an image under 10 MB");
     const image = await createImageBitmap(file);
     const canvas = document.createElement("canvas");
@@ -42,7 +42,7 @@ export const api = {
     }
     const blob = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, "image/webp", 0.88));
     if (blob?.type !== "image/webp" || blob.size > 5 * 1024 * 1024) throw new Error("Could not create a WebP under 5 MB");
-    const { path } = await request(API + "/media", { method: "POST", headers: { "Content-Type": "image/webp" }, body: blob });
+    const { path } = await request(API + "/media?" + new URLSearchParams({ filename }), { method: "POST", headers: { "Content-Type": "image/webp" }, body: blob });
     return new URL(path, new URL(API, window.location.href)).href;
   },
   getBlogPosts: (limit = 12, offset = 0): Promise<{ posts: BlogSummary[]; hasMore: boolean }> =>

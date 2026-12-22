@@ -62,8 +62,8 @@ const editId = params.get("edit")
   : null;
   const [locations, setLocations] = useState<any[]>([]);
   const [submitting, setSubmitting] = useState(false);
-  const [photos, setPhotos] = useState<string[]>([]);
-  const [cropSrc, setCropSrc] = useState<string | null>(null);
+  const [photos, setPhotos] = useState<{ src: string; filename?: string }[]>([]);
+  const [cropSrc, setCropSrc] = useState<{ src: string; filename: string } | null>(null);
   const [selectedServices, setSelectedServices] = useState<string[]>([]);
   const [galleryBoostActive, setGalleryBoostActive] = useState(false);
   const [editingApproved, setEditingApproved] = useState(false);
@@ -108,7 +108,7 @@ const editId = params.get("edit")
           location_id: p.location_id?.toString() ?? "",
         });
 
-        setPhotos(Array.isArray(p.photos) ? p.photos : []);
+        setPhotos(Array.isArray(p.photos) ? p.photos.map((src: string) => ({ src })) : []);
         setSelectedServices(Array.isArray(p.services) ? p.services : []);
         setGalleryBoostActive(p.gallery_boost_active || false);
         setEditingApproved(p.status === "approved");
@@ -126,7 +126,7 @@ const editId = params.get("edit")
     if (file.size > 10 * 1024 * 1024) { toast.error("Image must be under 10MB"); e.target.value = ""; return; }
     if (photos.length >= maxPhotos) { toast.error(`Maximum ${maxPhotos} photos allowed`); e.target.value = ""; return; }
     const reader = new FileReader();
-    reader.onload = () => setCropSrc(reader.result as string);
+    reader.onload = () => setCropSrc({ src: reader.result as string, filename: file.name });
     reader.readAsDataURL(file);
     e.target.value = "";
   };
@@ -134,7 +134,7 @@ const editId = params.get("edit")
   const handleCropDone = async (croppedUrl: string) => {
     const wmText = settings.watermark_text?.trim();
     const finalUrl = wmText ? await applyWatermark(croppedUrl, wmText) : croppedUrl;
-    setPhotos(prev => [...prev, finalUrl]);
+    setPhotos(prev => [...prev, { src: finalUrl, filename: cropSrc?.filename }]);
     setCropSrc(null);
   };
 
@@ -150,7 +150,7 @@ const editId = params.get("edit")
     setSubmitting(true);
     try {
       const body = { ...form, age: form.age ? parseInt(form.age) : null, location_id: parseInt(form.location_id), services: selectedServices, photos: await Promise.all(photos.map(async photo =>
-        photo.startsWith("data:image/") ? api.uploadImage(await (await fetch(photo)).blob()) : photo
+        photo.src.startsWith("data:image/") ? api.uploadImage(await (await fetch(photo.src)).blob(), photo.filename) : photo.src
       )) };
       if (editId) {
         await api.updateProfile(editId, body);
@@ -205,7 +205,7 @@ const editId = params.get("edit")
               <span className="ml-auto text-xs text-gray-400">{photos.length}/{maxPhotos}</span>
             </div>
             <div className="flex flex-wrap gap-2 mb-3">
-              {photos.map((src, i) => (
+              {photos.map(({ src }, i) => (
                 <div key={i} className="relative w-20 h-20 rounded-xl overflow-hidden border border-gray-200">
                   <img src={src} alt="" className="w-full h-full object-cover" />
                   <button type="button" onClick={() => setPhotos(p => p.filter((_, j) => j !== i))}
@@ -316,7 +316,7 @@ const editId = params.get("edit")
 
       {cropSrc && (
         <ImageCropper
-          imageSrc={cropSrc}
+          imageSrc={cropSrc.src}
           onCropDone={handleCropDone}
           onCancel={() => setCropSrc(null)}
           aspect={3 / 4}

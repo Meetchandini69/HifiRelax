@@ -46,9 +46,18 @@ export default {
       return Response.redirect(url.toString(), 301);
     }
 
-    const media = /^\/api\/media\/([0-9a-f-]{36}\.webp)$/.exec(url.pathname);
+    const media = /^\/api\/media\/([0-9a-f-]{36}(?:\.webp|\/[^/]+\.webp))$/.exec(url.pathname);
     if (media && (request.method === "GET" || request.method === "HEAD")) {
-      const object = await env.MEDIA.get(media[1]);
+      let key: string;
+      try {
+        key = decodeURIComponent(media[1]);
+      } catch {
+        return new Response(null, { status: 404 });
+      }
+      if (!/^[0-9a-f-]{36}(?:\.webp|\/[\p{L}\p{M}\p{N} _.()-]{1,100}\.webp)$/u.test(key)) {
+        return new Response(null, { status: 404 });
+      }
+      const object = await env.MEDIA.get(key);
       if (!object) return new Response(null, { status: 404 });
       return new Response(request.method === "HEAD" ? null : object.body, {
         headers: { "Content-Type": "image/webp", "Cache-Control": "public, max-age=31536000, immutable", "X-Content-Type-Options": "nosniff" },

@@ -23,9 +23,15 @@ router.post("/media", requireAuth, raw({ type: "image/webp", limit: "5mb" }), as
   }
   const bucket = mediaBucket.getStore();
   if (!bucket) return res.status(503).json({ error: "Image uploads require the Cloudflare Worker with the MEDIA bucket bound" });
-  const key = randomUUID() + ".webp";
+  const original = typeof req.query.filename === "string" ? req.query.filename : "";
+  const basename = original.split(/[\\/]/).pop() || "";
+  const stem = Array.from(basename.normalize("NFC").replace(/\.[^.]*$/, "")
+    .replace(/[^\p{L}\p{M}\p{N} _.()-]+/gu, "-").trim()).slice(0, 100).join("").trim();
+  const filename = (stem || "image") + ".webp";
+  const folder = randomUUID();
+  const key = folder + "/" + filename;
   await bucket.put(key, bytes, { httpMetadata: { contentType: "image/webp" } });
-  return res.status(201).json({ path: "/api/media/" + key });
+  return res.status(201).json({ path: "/api/media/" + folder + "/" + encodeURIComponent(filename) });
 });
 
 router.use(healthRouter);
