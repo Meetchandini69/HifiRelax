@@ -586,7 +586,7 @@ export async function renderWithMeta(reqPath: string): Promise<{ html: string; s
       try {
         const content = await getPageContent(path === "/escorts" ? "listings_all" : meta.faqKey);
         configured = content?.faq_json;
-        if (meta.locality?.area) {
+        if (meta.locality?.area || meta.locality?.city) {
           if (content?.meta_title) meta.title = content.meta_title;
           if (content?.meta_description) meta.description = content.meta_description;
         }

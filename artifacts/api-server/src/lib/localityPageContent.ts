@@ -38,24 +38,31 @@ export function sanitizePageContent(record: Record<string, any>) {
 
 export async function getPageContent(key: string) {
   const result = await pool.query(
-    `SELECT c.*, NULL::text AS template_area, NULL::text AS template_slug
+    `SELECT c.*, NULL::text AS template_area, NULL::text AS template_slug, NULL::text AS template_city, NULL::text AS template_city_slug
        FROM ec_page_content c WHERE c.page_key=$1
      UNION ALL
-     SELECT c.*, l.area AS template_area, l.area_slug AS template_slug
+     SELECT c.*, CASE WHEN $1 = 'city_' || l.city_slug THEN l.city ELSE l.area END AS template_area,
+            CASE WHEN $1 = 'city_' || l.city_slug THEN l.city_slug ELSE l.area_slug END AS template_slug,
+            l.city AS template_city, l.city_slug AS template_city_slug
        FROM ec_locations l JOIN ec_page_content c ON c.page_key='area_gandhipuram'
-      WHERE $1 = 'area_' || l.area_slug AND l.city_slug='coimbatore'
-        AND l.area_slug <> 'gandhipuram'
+      WHERE ($1 = 'area_' || l.area_slug OR $1 = 'city_' || l.city_slug)
         AND NOT EXISTS (SELECT 1 FROM ec_page_content WHERE page_key=$1)
      LIMIT 1`, [key]);
   const record = result.rows[0];
   if (!record) return null;
-  const { template_area: area, template_slug: slug, ...content } = record;
+  const { template_area: area, template_slug: slug, template_city: city, template_city_slug: citySlug, ...content } = record;
   if (!area) return sanitizePageContent(content);
-  const rename = (value: string) => value?.replace(/\bGandhipuram\b/gi, () => area);
-  const escapedArea = sanitizeHtml(area.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;"), { allowedTags: [] });
+  const cityPage = key.startsWith("city_");
+  const localName = (word: string) => /^gandhipuram$/i.test(word) ? area : city;
+  const rename = (value: string, escape = false) => (cityPage
+    ? value?.replace(/\bGandhipuram\s*(?:,|\/|\bin\b)\s*Coimbatore\b/gi, "Coimbatore")
+    : value)?.replace(/\b(?:Gandhipuram|Coimbatore)\b/gi, word => {
+    const name = localName(word) || word;
+    return escape ? name.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;") : name;
+  });
   const localHtml = (value: string) => sanitizeHtml(value || "", {
     ...pageHtmlOptions,
-    textFilter: text => text.replace(/\bGandhipuram\b/gi, () => escapedArea),
+    textFilter: text => rename(text, true),
     transformTags: {
       "*": (tagName, attribs) => {
         for (const attr of ["title", "alt"]) if (attribs[attr]) attribs[attr] = rename(attribs[attr]);
@@ -63,8 +70,10 @@ export async function getPageContent(key: string) {
           try {
             const url = new URL(attribs.href, "https://vipnightqueens.com/escorts/gandhipuram");
             if (/^https?:$/.test(url.protocol) && /^(www\.)?vipnightqueens\.com$/i.test(url.hostname)
-                && !/^[?#]/.test(attribs.href) && /^\/escorts\/(?:coimbatore\/)?gandhipuram\/?$/i.test(url.pathname)) {
-              attribs.href = `/escorts/${encodeURIComponent(slug)}${url.search}${url.hash}`;
+                && !/^[?#]/.test(attribs.href)) {
+              const destination = /^\/escorts\/(?:coimbatore\/)?gandhipuram\/?$/i.test(url.pathname) ? slug
+                : /^\/escorts\/coimbatore\/?$/i.test(url.pathname) ? citySlug : null;
+              if (destination) attribs.href = `/escorts/${encodeURIComponent(destination)}${url.search}${url.hash}`;
             }
           } catch { /* Preserve non-directory links. */ }
           attribs.rel = "noopener noreferrer";
@@ -74,7 +83,7 @@ export async function getPageContent(key: string) {
     },
   });
   return {
-    ...content, id: undefined, page_key: key, slug_ref: slug, page_name: rename(content.page_name),
+    ...content, id: undefined, page_key: key, page_type: cityPage ? "city" : "area", slug_ref: slug, page_name: rename(content.page_name),
     content_heading: rename(content.content_heading), meta_title: rename(content.meta_title),
     meta_description: rename(content.meta_description), content_html: localHtml(content.content_html),
     content_sections: (content.content_sections || []).map((s: Record<string, any>) => ({

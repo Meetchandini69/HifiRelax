@@ -50,6 +50,21 @@ describe("GET /api/classifieds/page-content (public)", () => {
     expect(body.content_sections[0].content_html).toContain('href="https://example.org/escorts/gandhipuram"');
   });
 
+  it.each([
+    ["area_adyar", "Adyar", "adyar", "Adyar, Chennai"],
+    ["city_chennai", "Chennai", "chennai", "Chennai"],
+  ])("localizes inherited content for %s", async (key, area, slug, heading) => {
+    mockQuery.mockResolvedValueOnce({ rows: [{
+      template_area: area, template_slug: slug, template_city: "Chennai", template_city_slug: "chennai",
+      content_heading: "Gandhipuram, Coimbatore",
+      content_html: '<a href="/escorts/coimbatore#areas">Coimbatore</a>',
+    }] } as any);
+    const { body } = await request(app).get("/api/classifieds/page-content").query({ page_key: key }).expect(200);
+    expect(body.content_heading).toBe(heading);
+    expect(body.page_type).toBe(key.split("_")[0]);
+    expect(body.content_html).toContain('href="/escorts/chennai#areas"');
+  });
+
   it("returns content for a known page_key", async () => {
     const mockContent = {
       id: 1, page_key: "area_peelamedu", page_type: "area",

@@ -129,7 +129,7 @@ const questions = localityQuestions([cityData?.area, cityData?.city, cityData?.s
     ? isState
       ? `Escorts in ${cityData.state}`
       : isCity
-        ? `Escorts in ${cityData.city}, ${cityData.state}`
+        ? pageContent?.meta_title || `Escorts in ${cityData.city}, ${cityData.state}`
         : pageContent?.meta_title || cityData.meta_title
     : "Escorts",
 
@@ -137,7 +137,7 @@ const questions = localityQuestions([cityData?.area, cityData?.city, cityData?.s
     ? isState
       ? `Browse escort listings across all cities in ${cityData.state}.`
       : isCity
-        ? `Browse verified escort listings in ${cityData.city}, ${cityData.state}. Find escorts in ${cityData.areas?.map((a:any)=>a.area).join(", ")}.`
+        ? pageContent?.meta_description || `Browse verified escort listings in ${cityData.city}, ${cityData.state}. Find escorts in ${cityData.areas?.map((a:any)=>a.area).join(", ")}.`
         : pageContent?.meta_description || cityData.meta_description
     : "",
 
