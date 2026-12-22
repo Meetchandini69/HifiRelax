@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useSettings } from "@/contexts/SettingsContext";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import BlogCards from "@/components/BlogCards";
@@ -7,6 +8,7 @@ import type { BlogSummary } from "@/lib/blog";
 import { useSEO } from "@/hooks/useSEO";
 
 export default function BlogPage() {
+  const { settings } = useSettings();
   const [posts, setPosts] = useState<BlogSummary[]>([]);
   const [offset, setOffset] = useState(0);
   const [hasMore, setHasMore] = useState(false);
@@ -25,8 +27,8 @@ export default function BlogPage() {
   }, [offset, retry]);
   return <div className="min-h-screen bg-gray-50"><Navbar />
     <main className="mx-auto max-w-7xl px-4 py-12">
-      <h1 className="text-3xl font-bold text-gray-900">Health, Lifestyle & Relationships</h1>
-      <p className="mb-8 mt-3 text-gray-600">Articles on wellbeing, everyday life and connection between partners.</p>
+      <h1 className="text-3xl font-bold text-gray-900">{settings.blog_heading}</h1>
+      <p className="mb-8 mt-3 text-gray-600">{settings.blog_intro}</p>
       {loading ? <p role="status">Loading articles…</p> : error ? <div role="alert"><p>{error}</p><button onClick={() => setRetry(value => value + 1)} className="mt-3 text-rose-600">Try again</button></div> :
         posts.length ? <BlogCards posts={posts} /> : <p className="rounded-xl border bg-white p-8 text-gray-600">No articles published yet. Check back soon.</p>}
       <div className="mt-8 flex justify-between gap-4">

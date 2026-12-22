@@ -85,8 +85,12 @@ describe("admin blog", () => {
     await screen.findByText(/No articles yet/);
     fireEvent.change(screen.getByLabelText("Blog page meta title"), { target: { value: "Wellness Articles" } });
     fireEvent.change(screen.getByLabelText("Blog page meta description"), { target: { value: "Guides and articles." } });
-    fireEvent.click(screen.getByRole("button", { name: "Save blog page metadata" }));
+    fireEvent.change(screen.getByLabelText("Blog page heading"), { target: { value: "News" } });
+    fireEvent.change(screen.getByLabelText("Blog page introduction"), { target: { value: "Our latest articles." } });
+    fireEvent.click(screen.getByRole("button", { name: "Save blog page settings" }));
     await waitFor(() => expect(api.adminUpdateSettings).toHaveBeenCalledWith({
+      blog_heading: "News",
+      blog_intro: "Our latest articles.",
       seo_blog_title: "Wellness Articles",
       seo_blog_desc: "Guides and articles.",
     }));

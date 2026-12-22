@@ -1,3 +1,4 @@
+import { useSettings } from "@/contexts/SettingsContext";
 import { useEffect, useState, type FormEvent } from "react";
 import { Link } from "wouter";
 import { toast } from "sonner";
@@ -62,7 +63,9 @@ export default function AdminBlogPage() {
   const [busy, setBusy] = useState(false);
   const [preview, setPreview] = useState(false);
   const [search, setSearch] = useState("");
-  const [blogMeta, setBlogMeta] = useState({ title: "", description: "" });
+  const { settings: defaults, refresh } = useSettings();
+  const [settingsLoaded, setSettingsLoaded] = useState(false);
+  const [blogMeta, setBlogMeta] = useState({ title: "", description: "", heading: "", intro: "" });
   const [savingBlogMeta, setSavingBlogMeta] = useState(false);
 
   const load = async () => {
@@ -75,19 +78,24 @@ export default function AdminBlogPage() {
     if (user?.role !== "admin") return;
     void load();
     api.adminGetSettings().then(settings => setBlogMeta({
+      heading: settings.blog_heading ?? defaults.blog_heading,
+      intro: settings.blog_intro ?? defaults.blog_intro,
       title: settings.seo_blog_title || "",
       description: settings.seo_blog_desc || "",
-    })).catch(err => toast.error((err as Error).message || "Unable to load blog metadata"));
+    })).then(() => setSettingsLoaded(true)).catch(err => toast.error((err as Error).message || "Unable to load blog metadata"));
   }, [user?.role]);
 
   const saveBlogMeta = async () => {
     setSavingBlogMeta(true);
     try {
       await api.adminUpdateSettings({
+        blog_heading: blogMeta.heading,
+        blog_intro: blogMeta.intro,
         seo_blog_title: blogMeta.title,
         seo_blog_desc: blogMeta.description,
       });
-      toast.success("Blog page metadata saved");
+      refresh();
+      toast.success("Blog page settings saved");
     } catch (err) {
       toast.error((err as Error).message || "Unable to save blog metadata");
     } finally {
@@ -144,17 +152,23 @@ export default function AdminBlogPage() {
         <button disabled={busy} onClick={() => start()} className="rounded-lg bg-rose-600 px-4 py-2 font-semibold text-white disabled:opacity-50">New article</button>
       </div>
       <section className="mb-8 rounded-2xl border border-gray-200 bg-white p-5">
-        <h2 className="text-base font-bold text-gray-900">Blog page search metadata</h2>
+        <h2 className="text-base font-bold text-gray-900">Blog page settings</h2>
         <p className="mt-1 text-xs text-gray-500">Controls the title and description for the main /blog page.</p>
         <div className="mt-4 grid gap-4">
+          <label className="block text-sm font-medium">Blog page heading
+            <input value={blogMeta.heading} onChange={event => setBlogMeta(current => ({ ...current, heading: event.target.value }))} className={inputClass} />
+          </label>
+          <label className="block text-sm font-medium">Blog page introduction
+            <textarea rows={2} value={blogMeta.intro} onChange={event => setBlogMeta(current => ({ ...current, intro: event.target.value }))} className={inputClass} />
+          </label>
           <label className="block text-sm font-medium">Blog page meta title
             <input maxLength={300} value={blogMeta.title} onChange={event => setBlogMeta(current => ({ ...current, title: event.target.value }))} className={inputClass} placeholder="Health, Lifestyle & Relationships Blog" />
           </label>
           <label className="block text-sm font-medium">Blog page meta description
             <textarea maxLength={500} rows={3} value={blogMeta.description} onChange={event => setBlogMeta(current => ({ ...current, description: event.target.value }))} className={inputClass} placeholder="A short summary for search results" />
           </label>
-          <button type="button" disabled={savingBlogMeta} onClick={() => void saveBlogMeta()} className="w-fit rounded-lg border border-rose-200 px-4 py-2 text-sm font-semibold text-rose-700 disabled:opacity-50">
-            {savingBlogMeta ? "Saving…" : "Save blog page metadata"}
+          <button type="button" disabled={savingBlogMeta || !settingsLoaded} onClick={() => void saveBlogMeta()} className="w-fit rounded-lg border border-rose-200 px-4 py-2 text-sm font-semibold text-rose-700 disabled:opacity-50">
+            {savingBlogMeta ? "Saving…" : "Save blog page settings"}
           </button>
         </div>
       </section>

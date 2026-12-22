@@ -26,6 +26,8 @@ export interface SiteSettings {
 }
 
 const defaults: SiteSettings = {
+  blog_heading: "Health, Lifestyle & Relationships",
+  blog_intro: "Articles on wellbeing, everyday life and connection between partners.",
   site_name: "EliteEscorts",
   site_tagline: "Find Premium Escort Profiles",
   site_url: "",

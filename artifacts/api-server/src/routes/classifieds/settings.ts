@@ -43,6 +43,7 @@ router.get("/public", async (_req, res) => {
     // Only expose safe keys
     const safe = [
       "site_name","site_tagline","site_url","header_logo_text","header_phone","header_announcement",
+      "blog_heading","blog_intro",
       "footer_notice","footer_social_facebook","footer_social_instagram","footer_social_x","footer_social_youtube","footer_social_pinterest",
       "footer_about","footer_copyright","footer_links","footer_link_groups","footer_contact_email",
       "footer_logo_url","footer_bg_color","footer_badge_image_url","footer_badge_link_url","footer_badge_alt",
