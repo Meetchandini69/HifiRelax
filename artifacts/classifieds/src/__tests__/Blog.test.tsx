@@ -39,9 +39,8 @@ describe("public blog", () => {
     expect(await screen.findByRole("heading", { name: post.title })).toBeInTheDocument();
     expect(view.container.querySelector("script")).toBeNull();
     expect(screen.getByText(/Listen with care/)).toHaveClass("lead", "text-primary");
-    const bootstrapStylesheet = document.getElementById("bootstrap-blog-content-css") as HTMLLinkElement;
-    expect(bootstrapStylesheet.href).toBe("https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css");
-    expect(bootstrapStylesheet.integrity).toBe("sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB");
+    expect(screen.getByText(/Listen with care/).closest(".blog-article-content")).toBeInTheDocument();
+    expect(document.querySelector('head link[href*="bootstrap"]')).toBeNull();
   });
   it("shows an unavailable state for unpublished articles", async () => {
     vi.mocked(api.getBlogPost).mockRejectedValue(new Error("Article not found"));
